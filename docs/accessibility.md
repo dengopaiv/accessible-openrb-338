@@ -82,7 +82,7 @@ The same count under the OpenGL renderer (section 3.10) is identical, line for l
 | Pitch Keys Make Notes | Does, heard (24) | 3.3 |
 | The drum grids | Does, heard (9) | 3.3 |
 | The key map of the mode | Does, heard (5) | 3.4 |
-| Ctrl shortcuts exact: nothing runs with Shift or Alt added | Does, not yet heard (41) | 3.4 |
+| Ctrl shortcuts exact: nothing runs with Shift or Alt added | Does, heard (41) | 3.4 |
 | The numpad apart from the main keys | Does, heard (28) | 3.4 |
 | Announcements and the read-outs F2 to F4 | Does, heard (6, 21) | 3.5 |
 | The menu bar | Does, heard (13 to 17) | 3.6 |
@@ -265,7 +265,7 @@ Every other key of the original keeps its meaning, whatever has the focus, so th
 keyboard still plays and programs the synths (Ctrl+F) or selects patterns (Ctrl+G). The panel's
 keys wait while a menu, a dialog or a window has the focus (TASK-202).
 
-**Does, not yet heard (41).** The Ctrl shortcuts (Ctrl+N, O, S, I, Z, D, E, F, G, M, and Ctrl+L
+**Does, heard (41).** The Ctrl shortcuts (Ctrl+N, O, S, I, Z, D, E, F, G, M, and Ctrl+L
 in the in-app browser) run only as written: with Shift or Alt also held, none runs (TASK-255,
 from upstream). Before, Ctrl+Shift+S saved over the file as Ctrl+S does, and Ctrl with the
 left Alt and a shortcut's letter ran that shortcut. AltGr was never affected: the window does

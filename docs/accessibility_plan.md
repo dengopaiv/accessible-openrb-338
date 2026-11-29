@@ -9,7 +9,7 @@ TASK-247 to TASK-251. All five are built. TASK-247 (item 36) and the File > New 
 TASK-249 (item 38) were heard working, and the others wait for items 37 to 40. On 2026-11-29
 two desktop fixes were taken from upstream (round 7 of Part 1.2): the window opens with OpenGL
 when wgpu cannot start, and the Ctrl shortcuts no longer run with Shift or Alt added. Two
-checks came with them, items 41 and 42. What is left is mostly the user's: 10 checks by ear
+checks came with them, items 41 and 42. What is left is mostly the user's: 9 checks by ear
 (2.1), 12 design choices that agents made and the user has not confirmed, 2 open choices
 (2.2), and the known gaps that have no task yet (2.4). Two tasks for other systems are on hold
 (2.3).
@@ -195,7 +195,7 @@ also found a test that failed on main.
 | Task | What | Commit | By ear |
 |---|---|---|---|
 | TASK-254 | When wgpu cannot start (an error, not a driver crash), the window opens with OpenGL (glow); `ORB_RENDERER` picks one; the debug kit's `-Renderer`. The UI Automation tree is the same under both | (see git log) | optional, 42 |
-| TASK-255 | The Ctrl shortcuts are exact about Shift and Alt: Ctrl+Shift+S no longer saves, and Ctrl with the left Alt and a letter no longer runs the letter's shortcut (AltGr was never affected) | (see git log) | waiting, 41 (the AltGr part heard) |
+| TASK-255 | The Ctrl shortcuts are exact about Shift and Alt: Ctrl+Shift+S no longer saves, and Ctrl with the left Alt and a letter no longer runs the letter's shortcut (AltGr was never affected) | (see git log) | heard, 41 |
 | TASK-256 | A test of Audio Output's lines that failed under plain `cargo test` (a test fix) | (see git log) | none |
 
 **The documents (2026-11-28).** TASK-246 rewrote this plan into its done and to-do parts,
@@ -328,7 +328,6 @@ in Part 3's marks, and in the backlog (TASK-244).
 | 38 | The second half: Edit > Initialize Song chosen from the menu (in song mode: F12 first) asks its question and waits | TASK-249 |
 | 39 | Items that are off are reached by Up and Down, read as unavailable, and Enter says why | TASK-250 |
 | 40 | ASIO's System default: a driver that does not open is named, and the boxes read what is in use | TASK-251 |
-| 41 | Ctrl+Shift+S does not save, on the new build (AltGr letters in the mod chooser's filter: heard, they only type) | TASK-255 |
 | 42 | Optional: the program drawn with OpenGL reads as usual | TASK-254 |
 
 **Heard working on 2026-11-28:** items 23 (TASK-212), 24 (TASK-211), 27 (TASK-213), 28
@@ -470,7 +469,7 @@ Upstream's web version (2026-11-29; TASK-257 holds the choice):
 
 | Task | Priority | What | State |
 |---|---|---|---|
-| TASK-244 | medium | The user's NVDA pass of the night's work: items 29, 31, 35, 37, the second half of 38, and 39 to 42 left | waiting for the user |
+| TASK-244 | medium | The user's NVDA pass of the night's work: items 29, 31, 35, 37, the second half of 38, 39, 40 and 42 left | waiting for the user |
 | TASK-253 | low | Decide: patch cpal so Realtek ASIO is listed and opens (choice 13 in Part 2.2) | your choice |
 | TASK-257 | low | Decide: how upstream's web-version commits are taken (choice 14 in Part 2.2) | your choice |
 | TASK-199 | low | Screen reader detection on macOS (VoiceOver) and Linux (AT-SPI) | on hold: Windows only |
@@ -515,7 +514,7 @@ Run it with NVDA (note its version) and the release build, with screen reader mo
 Items 1 to 22 were heard on 2026-11-07 (TASK-197), items 23 to 25, 27, 28, 30, 32 to 34 and
 36 on 2026-11-28. Faults heard on 2026-11-28: item 31 (TASK-248, fixed; then ASIO,
 TASK-251), items 26, 29 and 38 (TASK-250: the items that are off in pattern mode cannot be
-reached). Items 26, 29, 31, 35, 37, the second half of 38, and 39 to 42 are waiting (Part 2.1, which
+reached). Item 41 was heard on 2026-11-29. Items 26, 29, 31, 35, 37, the second half of 38, 39, 40 and 42 are waiting (Part 2.1, which
 says how to report).
 
 1. Start the program: the window title is spoken, and the focus is on the first control of the
@@ -790,7 +789,7 @@ says how to report).
       filter and nothing else happens: no Save As window, no "Saved", no new song. Escape
       closes the chooser. (x) Heard on 2026-11-29.
 
-    The Ctrl+Shift+S and Ctrl+O parts wait for the new build. ( )
+    The Ctrl+Shift+S and Ctrl+O parts: heard on the new build on 2026-11-29 ("41 checks"). (x)
 
     2026-11-29, the first try: Ctrl+Shift+S still started Save, and AltGr letters could be typed
     in the mod chooser's filter. That try ran a program built before the fix (the release build

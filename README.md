@@ -74,8 +74,8 @@ New chosen from the menu with unsaved changes (both heard working since), and Op
 Output's lists, menu items that are off (Export and Initialize Song in pattern mode could not
 be reached with the arrows), and ASIO's System default (which picked a driver that could not
 open), which wait to be heard. Also to be heard: the Initialize Song question, the Export format
-kept, Audio Output after a lost device, and the Ctrl shortcuts that no longer run with Shift or
-Alt added (the plan's Part 2.1). Other screen readers and systems are less tested; the fork
+kept, and Audio Output after a lost device (the plan's Part 2.1). The Ctrl shortcuts that no
+longer run with Shift or Alt added were heard working on 2026-11-29. Other screen readers and systems are less tested; the fork
 is built for Windows only. With the mode off, OpenRB-338 behaves as upstream, with these
 exceptions in both modes: the panel's keys wait while a menu is in use, the numpad keeps the
 original's keys, on Windows the program prefers DirectX 12 for its graphics and writes a run

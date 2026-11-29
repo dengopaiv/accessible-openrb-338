@@ -5,7 +5,7 @@ status: To Do
 assignee:
   - '@dengopaiv'
 created_date: '2026-11-27T21:55:00Z'
-updated_date: '2026-11-29T10:56:00Z'
+updated_date: '2026-11-29T11:07:00Z'
 labels:
   - ui
   - tests
@@ -38,7 +38,7 @@ How: the user runs OpenRB-338 with NVDA in screen reader mode and goes through t
 - [ ] #10 By ear with NVDA (TASK-249): in screen reader mode, File > New chosen from the menu with unsaved changes (F10, Down, Enter) opens the question 'Save changes to ...?' and NVDA reads it, with the focus on Save: nothing is saved and no Save As opens until you answer (S or Enter on Save, D, or Escape); the same with Edit > Initialize Song from Pattern Mode (in song mode): NVDA reads the question and nothing is initialized until you press Enter on Initialize or Escape; Ctrl+N asks as before (checklist item 38)
 - [ ] #11 By ear with NVDA (TASK-250): in screen reader mode, in pattern mode, Up and Down in File and Edit reach Export Loop as Audio File, Initialize Song and Initialize Loop from Pattern Mode and Undo; NVDA reads each as unavailable; Enter or Space says why once ('Needs song mode; F12 switches', 'Nothing to undo'), runs nothing and the menu stays open on the item; after F12 the items are read without unavailable and run (checklist item 39)
 - [ ] #12 By ear, checklist item 40 (docs/accessibility_plan.md, TASK-251): ASIO's System default names a driver that did not open, says what the program did, and the Driver and Device boxes read what is in use
-- [ ] #13 By ear, checklist item 41 (docs/accessibility_plan.md, TASK-255): Ctrl+Shift+S does not save (the title keeps its *), Ctrl+Shift+O and Ctrl+Alt+O open nothing, Ctrl+S and Ctrl+O work as before; on a layout that types a letter with AltGr, that letter typed in the mod chooser's filter only types it (no Save As, no new song, no window)
+- [x] #13 By ear, checklist item 41 (docs/accessibility_plan.md, TASK-255): Ctrl+Shift+S does not save (the title keeps its *), Ctrl+Shift+O and Ctrl+Alt+O open nothing, Ctrl+S and Ctrl+O work as before; on a layout that types a letter with AltGr, that letter typed in the mod chooser's filter only types it (no Save As, no new song, no window)
 - [ ] #14 Optional, checklist item 42 (TASK-254): with ORB_RENDERER=glow the program reads as usual (F6, Tab, a knob, F5) and the run log says graphics: OpenGL (glow); if the user skips it, this criterion rests on the UI Automation measurement of 2026-11-29 (the same tree under both renderers)
 <!-- AC:END -->
 
@@ -75,4 +75,6 @@ Correction (TASK-251 review, 2026-11-28): item 31's ASIO message came from ReaRo
 2026-11-29, item 41 by script in the real window (keybd_event with scan codes, 150 ms per step, the window brought to the front with AttachThreadInput, NVDA running, screen reader mode on, Untitled song; dialogs found as UIA Window descendants of the main window): old build (11:50) opened 'Save song' on Ctrl+S, Ctrl+Shift+S and on Ctrl+Alt+S in the mod chooser; the build of 12:27 and the zip OpenRB-338-2026.1129.1043 open it on Ctrl+S only. The user's by-ear check on the new build is still open (criterion 13).
 
 2026-11-29, item 41: the AltGr part is heard (the user: 'Choose mods allows you to type alt+gr+letters'), and AltGr never ran a shortcut (see TASK-255's correction). Criterion 13 waits for the Ctrl+Shift+S part on the new build.
+
+2026-11-29: item 41 heard working on the new build (the zip OpenRB-338-2026.1129.1057): the user, '41 checks.' Criterion 13 checked.
 <!-- SECTION:NOTES:END -->
