@@ -4101,9 +4101,9 @@ fn ctrl_i_opens_the_info_window_and_plain_i_stays_a_panel_key() {
 }
 
 /// task-255 (upstream's task-324 and task-326): a shortcut is exact about Shift and Alt. With
-/// Shift added (Ctrl+Shift+S is often Save As elsewhere) or Alt added (on Windows AltGr arrives
-/// as Ctrl+Alt, so AltGr+S or AltGr+Z types a letter on some layouts), no Ctrl shortcut runs:
-/// not Open, Save, New, Info, Undo, Duplicate, the key modes or the pattern editor.
+/// Shift added (Ctrl+Shift+S is often Save As elsewhere) or Alt added (Ctrl and the left Alt), no
+/// Ctrl shortcut runs: not Open, Save, New, Info, Undo, Duplicate, the key modes or the pattern
+/// editor.
 #[test]
 fn a_shortcut_with_shift_or_alt_added_does_not_run() {
     let key = |key, modifiers| Event::Key {

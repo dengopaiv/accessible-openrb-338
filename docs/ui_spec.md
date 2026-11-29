@@ -1500,9 +1500,12 @@ is one more entry.
 **The menu shortcuts are exact about Shift and Alt** (task-255, from upstream's task-324 and
 task-326). egui's own matching (`consume_shortcut`, "logical" matching) ignores an extra Shift
 or Alt, so before this Ctrl+Shift+S ran Save (which other programs often use for Save As),
-Ctrl+Shift+Z ran Undo, and on Windows, where AltGr arrives as Ctrl+Alt, AltGr with S, Z, N, D
-and the other letters of the shortcuts, which types a character on some keyboard layouts, also
-ran the shortcut. `shortcuts::consume` and `shortcuts::consume_in` (the browser's Ctrl+L and the
+Ctrl+Shift+Z ran Undo, and Ctrl with the left Alt and a shortcut's letter ran that shortcut.
+AltGr was never affected: on a layout with AltGr, winit drops the fake Ctrl that Windows sends
+with it and keeps AltGr out of the modifiers, so AltGr+S types its letter (š on the Estonian
+layout) and runs nothing, before this change and after it (checked in the real window on
+2026-11-29: a, AltGr+E, AltGr+2 and AltGr+S typed "a€@š" in the mod chooser's filter, and
+no window opened). `shortcuts::consume` and `shortcuts::consume_in` (the browser's Ctrl+L and the
 mod chooser's Ctrl+I) take a shortcut without Shift only while Shift is up, and one without Alt
 only while Alt is up. No shortcut of the app has Shift or Alt, so with either held none runs.
 The panel's own keys (section 10) and screen reader mode's keys (section 20) are not these

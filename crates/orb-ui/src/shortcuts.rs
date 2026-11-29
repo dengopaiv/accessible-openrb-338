@@ -47,9 +47,11 @@ pub fn text(ctx: &Context, sc: &KeyboardShortcut) -> String {
 
 /// Takes the shortcut's key press from the input, true if it was pressed. Exact about Shift
 /// and Alt (task-255, upstream's task-324 and task-326): egui's logical matching ignores an
-/// extra one, so Ctrl+Shift+S would also be Ctrl+S (Save) and, on Windows where AltGr arrives
-/// as Ctrl+Alt, AltGr+S or AltGr+Z typing a letter would also run Save or Undo. Here a shortcut
-/// without Shift (Alt) is not taken while Shift (Alt) is held.
+/// extra one, so Ctrl+Shift+S would also be Ctrl+S (Save) and Ctrl+Alt+S (Ctrl and the left
+/// Alt) too. Here a shortcut without Shift (Alt) is not taken while Shift (Alt) is held. AltGr is
+/// not affected either way: on a layout with AltGr, winit drops the fake Ctrl Windows sends with
+/// it and keeps AltGr out of the modifiers (winit 0.30 `keyboard.rs`), so AltGr+S types its
+/// letter and never ran Save (checked in the real window on 2026-11-29, Estonian layout).
 pub fn consume(ui: &Ui, sc: &KeyboardShortcut) -> bool {
     ui.input_mut(|i| consume_in(i, sc))
 }

@@ -82,7 +82,7 @@ The same count under the OpenGL renderer (section 3.10) is identical, line for l
 | Pitch Keys Make Notes | Does, heard (24) | 3.3 |
 | The drum grids | Does, heard (9) | 3.3 |
 | The key map of the mode | Does, heard (5) | 3.4 |
-| Ctrl shortcuts exact: nothing runs with Shift or AltGr added | Does, not yet heard (41) | 3.4 |
+| Ctrl shortcuts exact: nothing runs with Shift or Alt added | Does, not yet heard (41) | 3.4 |
 | The numpad apart from the main keys | Does, heard (28) | 3.4 |
 | Announcements and the read-outs F2 to F4 | Does, heard (6, 21) | 3.5 |
 | The menu bar | Does, heard (13 to 17) | 3.6 |
@@ -267,9 +267,11 @@ keys wait while a menu, a dialog or a window has the focus (TASK-202).
 
 **Does, not yet heard (41).** The Ctrl shortcuts (Ctrl+N, O, S, I, Z, D, E, F, G, M, and Ctrl+L
 in the in-app browser) run only as written: with Shift or Alt also held, none runs (TASK-255,
-from upstream). Before, Ctrl+Shift+S saved over the file as Ctrl+S does, and AltGr, which
-reaches the program as Ctrl+Alt, ran the shortcut of its letter, also while a character was
-being typed with it in a text field such as the mod chooser's filter. The keys of the mode in
+from upstream). Before, Ctrl+Shift+S saved over the file as Ctrl+S does, and Ctrl with the
+left Alt and a shortcut's letter ran that shortcut. AltGr was never affected: the window does
+not see Ctrl with it, so a letter typed with AltGr in a text field, such as the mod chooser's
+filter, only types (heard by the user on 2026-11-29, and checked by script on the Estonian
+layout: "a€@š" typed, no window opened, before and after the change). The keys of the mode in
 the table above are not these shortcuts and are not changed: Ctrl+Alt+Space still sets a flam,
 and Ctrl+Shift+Tab is still the 303's rest tap. With the mode off the rule is the same.
 

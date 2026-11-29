@@ -8,7 +8,7 @@ classic look. The user's NVDA passes heard items 1 to 22 of the checklist workin
 TASK-247 to TASK-251. All five are built. TASK-247 (item 36) and the File > New half of
 TASK-249 (item 38) were heard working, and the others wait for items 37 to 40. On 2026-11-29
 two desktop fixes were taken from upstream (round 7 of Part 1.2): the window opens with OpenGL
-when wgpu cannot start, and the Ctrl shortcuts no longer run with Shift or AltGr added. Two
+when wgpu cannot start, and the Ctrl shortcuts no longer run with Shift or Alt added. Two
 checks came with them, items 41 and 42. What is left is mostly the user's: 10 checks by ear
 (2.1), 12 design choices that agents made and the user has not confirmed, 2 open choices
 (2.2), and the known gaps that have no task yet (2.4). Two tasks for other systems are on hold
@@ -195,7 +195,7 @@ also found a test that failed on main.
 | Task | What | Commit | By ear |
 |---|---|---|---|
 | TASK-254 | When wgpu cannot start (an error, not a driver crash), the window opens with OpenGL (glow); `ORB_RENDERER` picks one; the debug kit's `-Renderer`. The UI Automation tree is the same under both | (see git log) | optional, 42 |
-| TASK-255 | The Ctrl shortcuts are exact about Shift and Alt: Ctrl+Shift+S no longer saves, and AltGr with a shortcut's letter no longer runs it | (see git log) | waiting, 41 |
+| TASK-255 | The Ctrl shortcuts are exact about Shift and Alt: Ctrl+Shift+S no longer saves, and Ctrl with the left Alt and a letter no longer runs the letter's shortcut (AltGr was never affected) | (see git log) | waiting, 41 (the AltGr part heard) |
 | TASK-256 | A test of Audio Output's lines that failed under plain `cargo test` (a test fix) | (see git log) | none |
 
 **The documents (2026-11-28).** TASK-246 rewrote this plan into its done and to-do parts,
@@ -328,7 +328,7 @@ in Part 3's marks, and in the backlog (TASK-244).
 | 38 | The second half: Edit > Initialize Song chosen from the menu (in song mode: F12 first) asks its question and waits | TASK-249 |
 | 39 | Items that are off are reached by Up and Down, read as unavailable, and Enter says why | TASK-250 |
 | 40 | ASIO's System default: a driver that does not open is named, and the boxes read what is in use | TASK-251 |
-| 41 | Ctrl+Shift+S does not save; AltGr with a letter in the mod chooser's filter only types it | TASK-255 |
+| 41 | Ctrl+Shift+S does not save, on the new build (AltGr letters in the mod chooser's filter: heard, they only type) | TASK-255 |
 | 42 | Optional: the program drawn with OpenGL reads as usual | TASK-254 |
 
 **Heard working on 2026-11-28:** items 23 (TASK-212), 24 (TASK-211), 27 (TASK-213), 28
@@ -788,7 +788,9 @@ says how to report).
     - Only if your keyboard layout types a letter with AltGr (for example š or ž on an Estonian
       layout): Ctrl+M opens the mod chooser; type that letter in its filter. It appears in the
       filter and nothing else happens: no Save As window, no "Saved", no new song. Escape
-      closes the chooser. ( )
+      closes the chooser. (x) Heard on 2026-11-29.
+
+    The Ctrl+Shift+S and Ctrl+O parts wait for the new build. ( )
 
     2026-11-29, the first try: Ctrl+Shift+S still started Save, and AltGr letters could be typed
     in the mod chooser's filter. That try ran a program built before the fix (the release build
@@ -798,9 +800,15 @@ says how to report).
 
     The same keys pressed by a script in the real window on 2026-11-29, NVDA running, screen
     reader mode on, a new Untitled song, each key held 150 ms: the build from before the fix
-    opened the Save song dialog on Ctrl+S, on Ctrl+Shift+S, and on Ctrl+Alt+S (what AltGr sends)
+    opened the Save song dialog on Ctrl+S, on Ctrl+Shift+S, and on Ctrl with the left Alt and S
     in the mod chooser. The fixed build and the zip open it on Ctrl+S only: Ctrl+Shift+S opens
     nothing, and Ctrl+Alt+S in the mod chooser leaves only the chooser open.
+
+    AltGr itself, pressed by script on the Estonian layout in the mod chooser's filter (a, then
+    AltGr+E, AltGr+2 and AltGr+S), typed "a€@š" and opened no window, in the old build and in
+    the new one. winit drops the fake Ctrl that Windows sends with AltGr, so AltGr never ran a
+    shortcut. The first write-up of TASK-255 said it did; that was wrong, from a test that sent
+    Ctrl and the left Alt instead of AltGr.
 42. Optional: the window drawn with OpenGL (TASK-254). The program uses OpenGL by itself only
     when the usual graphics fail, which does not happen on your PCs, so this check forces it.
     In a command prompt in the program's folder, type `set ORB_RENDERER=glow`, then

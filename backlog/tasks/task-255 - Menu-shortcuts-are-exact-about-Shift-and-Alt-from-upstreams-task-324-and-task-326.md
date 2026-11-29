@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-11-29T10:00:00Z'
-updated_date: '2026-11-29T10:07:00Z'
+updated_date: '2026-11-29T10:56:00Z'
 labels:
   - ui
 milestone: m-7
@@ -60,10 +60,14 @@ Why AltGr matters: app.rs takes the shortcuts whether or not a text field has th
 Test: tests/menu.rs a_shortcut_with_shift_or_alt_added_does_not_run passes; with the rule replaced by `if false` it fails at "Modifiers { shift: true, command: true }+O is not Open" (then restored).
 
 Tests: cargo test (workspace) 1254 pass, 0 fail, 9 ignored; clippy and nightly fmt clean.
+
+Correction, 2026-11-29: AltGr never ran the shortcuts. Real AltGr pressed by script on the Estonian layout (00000425, the user's) in the mod chooser's filter, Right Alt as an extended key with scan codes: a, AltGr+E, AltGr+2, AltGr+S typed U+0061 U+20AC U+0040 U+0161 (a€@š) and opened no window, in the build from before this task and after it. winit 0.30.13 drops the fake LCtrl Windows sends with AltGr on a layout that has it (platform_impl/windows/keyboard.rs:705-717) and filters AltGr out of the modifiers (keyboard_layout.rs:277). The first write-up's AltGr claim came from a test that sent Ctrl + left Alt (VK_MENU), which is what the Alt rule does stop. shortcuts.rs, tests/menu.rs, ui_spec, CHANGELOG, accessibility.md, the plan and README corrected.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 Menu shortcuts are exact about Shift and Alt: shortcuts::consume and the new consume_in refuse a shortcut without Shift (Alt) while it is held, so Ctrl+Shift+S no longer saves and AltGr (Ctrl+Alt on Windows) with a shortcut's letter no longer runs it. The browser's Ctrl+L and the mod chooser's Ctrl+I use the same rule. From upstream's task-324 and task-326, without their web shortcuts. docs/ui_spec.md section 18 and CHANGELOG.md describe it. New test a_shortcut_with_shift_or_alt_added_does_not_run (fails without the rule); cargo test 1254 pass, clippy and fmt clean. The by-ear check is checklist item 41 (TASK-244 criterion 13).
+
+Correction (2026-11-29): the Alt rule stops Ctrl with the left Alt; AltGr was never affected (winit drops its fake Ctrl), checked in the real window on the Estonian layout.
 <!-- SECTION:FINAL_SUMMARY:END -->
