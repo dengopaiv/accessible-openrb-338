@@ -795,7 +795,7 @@ says how to report).
     2026-11-29, the first try: Ctrl+Shift+S still started Save, and AltGr letters could be typed
     in the mod chooser's filter. That try ran a program built before the fix (the release build
     in the checkout was from 11:50, the fix from 12:14). Hear it again with the zip
-    `dist\OpenRB-338-2026.1129.1043-x86_64-pc-windows-msvc.zip` (made on 2026-11-29, not
+    `dist\OpenRB-338-2026.1129.1057-x86_64-pc-windows-msvc.zip` (made on 2026-11-29, not
     published), `target\release\OpenRB-338.exe` built at 12:27 or later, or the next release.
 
     The same keys pressed by a script in the real window on 2026-11-29, NVDA running, screen
