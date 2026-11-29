@@ -5,7 +5,7 @@ status: To Do
 assignee:
   - '@dengopaiv'
 created_date: '2026-11-27T21:55:00Z'
-updated_date: '2026-11-29T10:06:00Z'
+updated_date: '2026-11-29T10:28:00Z'
 labels:
   - ui
   - tests
@@ -69,4 +69,6 @@ The user chose Windows' way for items that are off (reached by Up and Down, read
 Correction (TASK-251 review, 2026-11-28): item 31's ASIO message came from ReaRoute ASIO (x64), the only driver cpal lists on the user's PC (it needs REAPER running), not from the MiniFuse driver as first written. Item 40 is rewritten for that.
 
 2026-11-29: criteria 13 (item 41, TASK-255) and 14 (item 42, TASK-254, optional) added with the two upstream ports.
+
+2026-11-29, item 41 (criterion 13), the user's first try: Ctrl+Shift+S still started Save; AltGr letters type in the mod chooser's filter. The program tried was built at 11:50, before the fix of task-255 (12:14); the release was rebuilt at 12:27. Criterion 13 stays open until heard on the new build.
 <!-- SECTION:NOTES:END -->
