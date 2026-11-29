@@ -64,22 +64,25 @@ This repository, accessible-openrb-338, is a fork of
 [OpenRB-338](https://github.com/pingw33n/openrb-338) whose aim is to make OpenRB-338 usable
 with a screen reader, NVDA on Windows first.
 
-**Where it stands (2026-11-28): built, mostly heard with NVDA.** Screen reader mode is
+**Where it stands (2026-11-29): built, mostly heard with NVDA.** Screen reader mode is
 implemented and tested through the accessibility tree (every control has a name, a role and a
-value; every Tab stop is named). A blind user went through the checklist with NVDA on Windows on
-2026-11-07 and found it working. A second pass on 2026-11-28 heard the pattern editor windows,
-the classic look and most of the follow-ups working. It found three faults, since fixed: Left
-and Right in the menus (heard working since), Options > Audio Output's lists, and File > New
-chosen from the menu with unsaved changes (heard working since). It also found two faults still
-to fix: menu items that are off (Export and Initialize Song in pattern mode) cannot be reached
-with the arrows, and ASIO's System default can pick a driver whose device is not connected.
-Still to be heard: the Initialize Song question, the Export format kept, Audio Output's new
-keys, and Audio Output after a lost device (the plan's Part 2.1). Other
-screen readers and systems are less tested; the fork is built for Windows only. With the mode
-off, OpenRB-338 behaves as upstream, with three exceptions in both modes: the panel's keys wait
-while a menu is in use, and on Windows the program prefers DirectX 12 for its graphics and
-writes a run log of each start (both so it starts on more PCs; a start that fails is described
-in [docs/building.md](docs/building.md)). The sound engine is not touched, so the output stays
+value; every Tab stop is named, also in the real window, measured again on 2026-11-29). A blind
+user went through the checklist with NVDA on Windows on 2026-11-07 and found it working. A
+second pass on 2026-11-28 heard the pattern editor windows, the classic look and most of the
+follow-ups working. The faults it found are all fixed: Left and Right in the menus and File >
+New chosen from the menu with unsaved changes (both heard working since), and Options > Audio
+Output's lists, menu items that are off (Export and Initialize Song in pattern mode could not
+be reached with the arrows), and ASIO's System default (which picked a driver that could not
+open), which wait to be heard. Also to be heard: the Initialize Song question, the Export format
+kept, Audio Output after a lost device, and the Ctrl shortcuts that no longer run with Shift or
+AltGr added (the plan's Part 2.1). Other screen readers and systems are less tested; the fork
+is built for Windows only. With the mode off, OpenRB-338 behaves as upstream, with these
+exceptions in both modes: the panel's keys wait while a menu is in use, the numpad keeps the
+original's keys, on Windows the program prefers DirectX 12 for its graphics and writes a run
+log of each start (both so it starts on more PCs; a start that fails is described in
+[docs/building.md](docs/building.md)), and two bug fixes hold in both modes: a question opened
+from the menu waits for a new key, and ASIO's System default tries the drivers in turn and
+names the one that did not open. The sound engine is not touched, so the output stays
 identical to the original's. The `orb` command line tool (render, play, info, mods) needs no
 mode. What changed in each release of the fork is in [CHANGELOG.md](CHANGELOG.md).
 

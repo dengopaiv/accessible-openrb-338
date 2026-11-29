@@ -5,7 +5,7 @@ status: To Do
 assignee:
   - '@dengopaiv'
 created_date: '2026-11-27T21:55:00Z'
-updated_date: '2026-11-28T12:04:00Z'
+updated_date: '2026-11-29T10:06:00Z'
 labels:
   - ui
   - tests
@@ -38,6 +38,8 @@ How: the user runs OpenRB-338 with NVDA in screen reader mode and goes through t
 - [ ] #10 By ear with NVDA (TASK-249): in screen reader mode, File > New chosen from the menu with unsaved changes (F10, Down, Enter) opens the question 'Save changes to ...?' and NVDA reads it, with the focus on Save: nothing is saved and no Save As opens until you answer (S or Enter on Save, D, or Escape); the same with Edit > Initialize Song from Pattern Mode (in song mode): NVDA reads the question and nothing is initialized until you press Enter on Initialize or Escape; Ctrl+N asks as before (checklist item 38)
 - [ ] #11 By ear with NVDA (TASK-250): in screen reader mode, in pattern mode, Up and Down in File and Edit reach Export Loop as Audio File, Initialize Song and Initialize Loop from Pattern Mode and Undo; NVDA reads each as unavailable; Enter or Space says why once ('Needs song mode; F12 switches', 'Nothing to undo'), runs nothing and the menu stays open on the item; after F12 the items are read without unavailable and run (checklist item 39)
 - [ ] #12 By ear, checklist item 40 (docs/accessibility_plan.md, TASK-251): ASIO's System default names a driver that did not open, says what the program did, and the Driver and Device boxes read what is in use
+- [ ] #13 By ear, checklist item 41 (docs/accessibility_plan.md, TASK-255): Ctrl+Shift+S does not save (the title keeps its *), Ctrl+Shift+O and Ctrl+Alt+O open nothing, Ctrl+S and Ctrl+O work as before; on a layout that types a letter with AltGr, that letter typed in the mod chooser's filter only types it (no Save As, no new song, no window)
+- [ ] #14 Optional, checklist item 42 (TASK-254): with ORB_RENDERER=glow the program reads as usual (F6, Tab, a knob, F5) and the run log says graphics: OpenGL (glow); if the user skips it, this criterion rests on the UI Automation measurement of 2026-11-29 (the same tree under both renderers)
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -65,4 +67,6 @@ The user's second report, 2026-11-28 (checklist numbers of docs/accessibility_pl
 The user chose Windows' way for items that are off (reached by Up and Down, read as unavailable, Enter says why), recorded in task-250. The checklist's items 26, 29 and 38 now say to press F12 for song mode first.
 
 Correction (TASK-251 review, 2026-11-28): item 31's ASIO message came from ReaRoute ASIO (x64), the only driver cpal lists on the user's PC (it needs REAPER running), not from the MiniFuse driver as first written. Item 40 is rewritten for that.
+
+2026-11-29: criteria 13 (item 41, TASK-255) and 14 (item 42, TASK-254, optional) added with the two upstream ports.
 <!-- SECTION:NOTES:END -->

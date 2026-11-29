@@ -1,14 +1,17 @@
 # Screen reader accessibility: the plan
 
-**State on 2026-11-28.** Everything built so far is merged and covered by tests: the panel,
+**State on 2026-11-29.** Everything built so far is merged and covered by tests: the panel,
 the menus, the dialogs, the mod chooser, and since the night of 2026-11-27 also upstream's
 newer windows (Audio Output, the Initialize Song question, the four pattern editors) and the
 classic look. The user's NVDA passes heard items 1 to 22 of the checklist working on
-2026-11-07, and eight more on 2026-11-28. That second pass found three faults, now bug tasks
-TASK-247 to TASK-250 (Part 2.1). All four are built and wait for their checks, items 36,
-37, 38 and 39. What is left besides them is mostly the user's: 7 checks by ear, 12 design
-choices that agents made and the user has not confirmed (2.2), and the known gaps that have no
-task yet (2.4). One small test task is open, and two tasks for other systems are on hold
+2026-11-07, and eleven more on 2026-11-28. The passes of 2026-11-28 found faults that became
+TASK-247 to TASK-251. All five are built. TASK-247 (item 36) and the File > New half of
+TASK-249 (item 38) were heard working, and the others wait for items 37 to 40. On 2026-11-29
+two desktop fixes were taken from upstream (round 7 of Part 1.2): the window opens with OpenGL
+when wgpu cannot start, and the Ctrl shortcuts no longer run with Shift or AltGr added. Two
+checks came with them, items 41 and 42. What is left is mostly the user's: 10 checks by ear
+(2.1), 12 design choices that agents made and the user has not confirmed, 2 open choices
+(2.2), and the known gaps that have no task yet (2.4). Two tasks for other systems are on hold
 (2.3).
 
 The analysis behind the plan and a description of what the program does, part by part, are in
@@ -50,9 +53,10 @@ Not in scope:
   no task yet;
 - any web version: the fork is a local editor only (the user, 2026-11-05, TASK-198).
 
-**Done when** every task of m-7 is Done. Four are open on 2026-11-28: TASK-244 (the user's
-NVDA pass, which also waits for the checks of the four fault fixes TASK-247 to TASK-250,
-built), TASK-227, and TASK-199 and TASK-206, which are on hold.
+**Done when** every task of m-7 is Done. Five are open on 2026-11-29: TASK-244 (the user's
+NVDA pass, which also waits for the checks of the fault fixes TASK-248 to TASK-251 and of
+TASK-255 and TASK-254, all built), TASK-253 and TASK-257 (two choices of the user's, Part 2.2),
+and TASK-199 and TASK-206, which are on hold.
 
 ---
 
@@ -124,10 +128,9 @@ off, every task leaves the app as upstream, except where Part 4's ground rules s
 
 | Task | What | Commit | By ear |
 |---|---|---|---|
-| TASK-247 | Menu bar: Left and Right from menu to menu, as in Windows, never out of the bar | (see git log) | heard, 36 |
 | TASK-212 | After the menu bar, the focus returns to the control that had it | 3f3fdc7 | heard, 23 |
 | TASK-211 | Options > Pitch Keys Make Notes: a 303 pitch key turns a rest into a note | b8adbc9 | heard, 24 |
-| TASK-201 | The Mods menu reads the playing kit's entry as checked | 78129ba | waiting, 25 |
+| TASK-201 | The Mods menu reads the playing kit's entry as checked | 78129ba | heard, 25 (the Standard ReBirth entry; a variant's submenu not yet) |
 | TASK-204 | The system Export dialog keeps the format last used | 771ce7c | waiting, 26 |
 | TASK-213 | An arrow key on a knob always moves to a value that sounds different | 3b5c2bd | heard, 27 |
 | TASK-225 | The numpad's keys apart from the main keyboard's (a Windows message hook) | e909060 | heard, 28 |
@@ -179,8 +182,21 @@ these added one criterion to TASK-244, the user's open NVDA pass.
 | TASK-236 | The 808 and 909 Pattern Editor windows | 224eae9 | heard, 34 |
 | TASK-245 | Audio Output shows the device in use after a fallback from a lost one | 59cc058 | waiting, 35 |
 | TASK-248 | Audio Output's lists as a Windows combo box: Alt+Down, Enter and Space open, Up and Down on a closed box choose, Escape keeps the focus, a spoken hint | (see git log) | waiting, 37 |
+| TASK-247 | Menu bar: Left and Right from menu to menu, as in Windows, never out of the bar | (see git log) | heard, 36 |
 | TASK-250 | In a menu, an item that is off (Export, Initialize Song and Loop, Undo, the pattern commands and editors, Info, Demo Song) is reached by Up and Down, read as "unavailable"; Enter says why and runs nothing | (see git log) | waiting, 39 |
-| TASK-249 | A question opened from the menu (File > New, Edit > Initialize Song) waits for a new key: the Enter that chose the item no longer answers it | (see git log) | waiting, 38 |
+| TASK-249 | A question opened from the menu (File > New, Edit > Initialize Song) waits for a new key: the Enter that chose the item no longer answers it | (see git log) | heard for File > New, 38; the Initialize Song half waits |
+| TASK-251 | ASIO's System default tries the drivers in turn; a driver that does not open is named, with the reason and what was done | (see git log) | waiting, 40 |
+
+**Round 7: upstream's desktop fixes (2026-11-29).** Of upstream's 49 commits after f83c54f
+(Part 4, "The upstream merges"), two change the desktop app. Both were ported by hand, since
+the fork's `main.rs` and its shortcut callers differ from upstream's. The run of the full tests
+also found a test that failed on main.
+
+| Task | What | Commit | By ear |
+|---|---|---|---|
+| TASK-254 | When wgpu cannot start (an error, not a driver crash), the window opens with OpenGL (glow); `ORB_RENDERER` picks one; the debug kit's `-Renderer`. The UI Automation tree is the same under both | (see git log) | optional, 42 |
+| TASK-255 | The Ctrl shortcuts are exact about Shift and Alt: Ctrl+Shift+S no longer saves, and AltGr with a shortcut's letter no longer runs it | (see git log) | waiting, 41 |
+| TASK-256 | A test of Audio Output's lines that failed under plain `cargo test` (a test fix) | (see git log) | none |
 
 **The documents (2026-11-28).** TASK-246 rewrote this plan into its done and to-do parts,
 docs/accessibility.md into a description of what the program does with each part's state, and
@@ -261,15 +277,18 @@ Also done along the way, outside m-7:
 ### 1.3 What was measured
 
 The real window, read through UI Automation with `tools/uia_tree.ps1` (docs/accessibility.md
-6.3), last on 2026-11-07, before the upstream merges:
+6.3), before the work, after it, and after the upstream merges:
 
-| | Before (2026-11-05, cbca449) | Mode off (2026-11-07) | Mode on (2026-11-07) |
-|---|---|---|---|
-| Elements | 256 | 198 | 593 |
-| Can take the focus | 254, of them 4 named | 194, all named | 198, all named |
+| | Before (2026-11-05, cbca449) | Mode off (2026-11-07) | Mode on (2026-11-07) | Mode off (2026-11-29) | Mode on (2026-11-29) |
+|---|---|---|---|---|---|
+| Elements | 256 | 198 | 593 | 200 | 595 |
+| Can take the focus | 254, of them 4 named | 194, all named | 198, all named | 196, all named | 200, all named |
 
-Before the work, Tab walked through 250 silent stops. On 2026-11-07 every stop had a name. With
-the mode on, the 593 elements include the 384 cells of the two drum grids.
+Before the work, Tab walked through 250 silent stops. On 2026-11-07 every stop had a name, and
+on 2026-11-29, after the merges, every stop still has one; the two more are buttons that came
+with the merges. With the mode on, the elements include the 384 cells of the two drum grids.
+On 2026-11-29 the mode-on tree was also read with the window drawn by OpenGL (TASK-254): the
+same, line for line.
 
 The headless tree, which the test `a11y_baseline.rs` holds, on main of 2026-11-28 (after the
 merges and the new windows):
@@ -281,8 +300,7 @@ merges and the new windows):
 | Can take the focus | 196 | 200 |
 
 The two tables come from different views of the tree (egui's nodes, UI Automation's elements)
-and do not compare one to one. Repeating the real-window count after the merges is in Part
-2.4.
+and do not compare one to one.
 
 ---
 
@@ -309,14 +327,16 @@ in Part 3's marks, and in the backlog (TASK-244).
 | 37 | Audio Output's lists: the spoken hint, Alt+Down, Up and Down, Escape keeping the focus | TASK-248 |
 | 38 | The second half: Edit > Initialize Song chosen from the menu (in song mode: F12 first) asks its question and waits | TASK-249 |
 | 39 | Items that are off are reached by Up and Down, read as unavailable, and Enter says why | TASK-250 |
+| 40 | ASIO's System default: a driver that does not open is named, and the boxes read what is in use | TASK-251 |
+| 41 | Ctrl+Shift+S does not save; AltGr with a letter in the mod chooser's filter only types it | TASK-255 |
+| 42 | Optional: the program drawn with OpenGL reads as usual | TASK-254 |
 
 **Heard working on 2026-11-28:** items 23 (TASK-212), 24 (TASK-211), 27 (TASK-213), 28
 (TASK-225), 30 (TASK-239), 32 (TASK-238), 33 (TASK-235) and 34 (TASK-236); in the second
 report of the day, items 25 (TASK-201, the Standard ReBirth entry, no mods installed), 36
 (TASK-247) and the File > New half of 38 (TASK-249).
 
-**Faults found by ear on 2026-11-28, the second report**, each a bug task (Part 2.3), to be
-built when the user says so:
+**Faults found by ear on 2026-11-28, the second report**, each a bug task, now built:
 
 - TASK-250 (items 26, 29 and 38): File > Export Loop as Audio File and Edit > Initialize Song
   from Pattern Mode could not be found. They are turned off in pattern mode, and an item that is
@@ -359,6 +379,8 @@ adding its own by-ear check to TASK-244 when it is built:
 
 For Claude's bookkeeping: items 29, 31 and 35 to 38 are TASK-244's acceptance criteria 1, 3
 and 7 to 10 (criterion 8, item 36, is checked), and TASK-244 is Done when they are heard.
+Items 41 and 42 were added to TASK-244 as criteria on 2026-11-29. Item 42 is optional: if the
+user skips it, its criterion rests on the UI Automation measurement.
 Items 25 and 26 have no open task: their tasks are Done, and only this checklist holds their
 marks.
 
@@ -370,7 +392,7 @@ through them again in the same pass would show anything the tests do not catch.
 ### 2.2 Choices waiting for the user
 
 The agents of task-235, task-236 and task-238 had to settle choices 1 to 12 to finish. Each is
-built as described. Choice 13 is open: nothing is built until you choose. Answer them as the
+built as described. Choices 13 and 14 are open: nothing is built until you choose. Answer them as the
 checks are answered, by number in the chat ("1: keep", "4: change, only in Program Synth
 mode"). A choice kept moves to the decisions in Part 1.1; a choice changed becomes a task.
 
@@ -422,12 +444,35 @@ Realtek ASIO (task-252 found it; TASK-253 holds the choice):
     The recommendation is to leave it, and to tell cpal's authors if you agree (it is outside
     the program, on their GitHub). The patch only if you want Realtek ASIO.
 
+Upstream's web version (2026-11-29; TASK-257 holds the choice):
+
+14. Upstream's 49 commits after the last merge (f83c54f) are mostly its web version: the app
+    built for the browser (wasm32), its audio in an AudioWorklet, the rb-songs and rb-mods
+    collections on the page, shareable links, a visit counter, and the Pages workflow that
+    publishes it. The fork has no web version (your rule of 2026-11-05), so none of that is
+    wanted. The two desktop changes among them were ported by hand (TASK-254, TASK-255). The
+    choice is how upstream's later work comes in:
+    - A: keep porting desktop changes by hand, and never merge the web commits. Nothing of the
+      web comes in. Each port is manual work, and the next real merge, if there is one, still
+      starts from f83c54f and meets every web change at once;
+    - B: at the next upstream batch worth merging, make one two-parent merge (its own task, as
+      every merge is). The web-only files are dropped: crates/orb-web, docs/web.md,
+      scripts/build-web.sh, the Pages workflow and its counter. The web parts inside shared
+      files stay, marked `cfg(target_arch = "wasm32")`: they are never built for Windows and
+      never run, and keeping them keeps later merges simple;
+    - C: as B, but also cut the wasm32 parts out of the shared files. The code is cleanest, and
+      every later merge conflicts wherever upstream touches those parts.
+
+    The recommendation is B, when upstream next has a desktop change worth merging; until then
+    A, as was done today.
+
 ### 2.3 Open tasks
 
 | Task | Priority | What | State |
 |---|---|---|---|
-| TASK-244 | medium | The user's NVDA pass of the night's work: items 29, 31, 35, 37, the second half of 38, 39 and 40 left | waiting for the user |
+| TASK-244 | medium | The user's NVDA pass of the night's work: items 29, 31, 35, 37, the second half of 38, and 39 to 42 left | waiting for the user |
 | TASK-253 | low | Decide: patch cpal so Realtek ASIO is listed and opens (choice 13 in Part 2.2) | your choice |
+| TASK-257 | low | Decide: how upstream's web-version commits are taken (choice 14 in Part 2.2) | your choice |
 | TASK-199 | low | Screen reader detection on macOS (VoiceOver) and Linux (AT-SPI) | on hold: Windows only |
 | TASK-206 | low | A system file dialog that cannot open reads as a cancel (Linux) | on hold: Windows only |
 
@@ -453,8 +498,6 @@ named. None has a task. The user decides whether each becomes one.
   nothing there.
 - **Other screen readers.** Narrator and JAWS read the same UI Automation tree, but no one has
   tried them. Automatic detection is Windows only (TASK-199, on hold).
-- **The real-window count** (`tools/uia_tree.ps1`, Part 1.3) has not been repeated since the
-  upstream merges. The headless counts in `a11y_baseline.rs` are current.
 - **A MIDI input port**, when it comes (the user kept the MIDI layer for it on 2026-11-27),
   will need its own screen reader work: choosing the port, and what is spoken when notes
   arrive.
@@ -472,8 +515,8 @@ Run it with NVDA (note its version) and the release build, with screen reader mo
 Items 1 to 22 were heard on 2026-11-07 (TASK-197), items 23 to 25, 27, 28, 30, 32 to 34 and
 36 on 2026-11-28. Faults heard on 2026-11-28: item 31 (TASK-248, fixed; then ASIO,
 TASK-251), items 26, 29 and 38 (TASK-250: the items that are off in pattern mode cannot be
-reached). Items 26, 29, 31, 35, 37 and the second half of 38 are waiting (Part 2.1, which says
-how to report).
+reached). Items 26, 29, 31, 35, 37, the second half of 38, and 39 to 42 are waiting (Part 2.1, which
+says how to report).
 
 1. Start the program: the window title is spoken, and the focus is on the first control of the
    Transport section. (x)
@@ -736,6 +779,28 @@ how to report).
       ( )
     - After a restart the saved Driver is still ASIO with Device System default (it is not
       replaced by the driver that opened). ( )
+41. The Ctrl shortcuts are exact (TASK-255), screen reader mode on (the rule is the same with it
+    off):
+    - Open a song that has a file, change something (a knob), and press Ctrl+Shift+S: nothing
+      happens, and NVDA+T still reads the title with its `*`. Ctrl+S then saves as before
+      ("Saved ...").
+    - Ctrl+Shift+O and Ctrl+Alt+O open nothing; Ctrl+O opens the file dialog as before.
+    - Only if your keyboard layout types a letter with AltGr (for example š or ž on an Estonian
+      layout): Ctrl+M opens the mod chooser; type that letter in its filter. It appears in the
+      filter and nothing else happens: no Save As window, no "Saved", no new song. Escape
+      closes the chooser. ( )
+42. Optional: the window drawn with OpenGL (TASK-254). The program uses OpenGL by itself only
+    when the usual graphics fail, which does not happen on your PCs, so this check forces it.
+    In a command prompt in the program's folder, type `set ORB_RENDERER=glow`, then
+    `OpenRB-338.exe`. Then:
+    - F6 and Tab through a few sections, change a knob, F5 to play and stop: everything reads
+      as usual;
+    - close the program; the newest run log in the `logs` folder beside the program has the
+      line "window created; graphics: OpenGL (glow)".
+
+    Closing the command prompt ends the setting; a program started from Explorer is not
+    affected. The UI Automation tree under OpenGL was measured the same as the usual one, so
+    this check is only for your confidence. ( )
 
 ---
 
@@ -819,6 +884,16 @@ merge commit, so later merges start from the right base.
   Copy Pattern as JSON, Clear Pattern, Initialize Song / Loop, Options > Audio Output with
   ASIO, Ctrl+I for File > Info, log-scale meters, a new song's sample patterns, OpenRB-338.toml
   and upstream's portable mode. Each new window got its own m-7 task (round 6 of Part 1.2).
+- **Studied, not merged: up to 0438f7f (2026-11-29).** 49 commits after f83c54f. Two desktop
+  changes were ported by hand, each its own task: the OpenGL fallback when wgpu cannot start
+  (upstream's task-328, commit 937711d; TASK-254) and the exact Shift and Alt of the shortcuts
+  (upstream's task-324 and task-326, commits b8e3b4e and 9e34f7a; TASK-255). Already in the
+  fork: the third-party manifests (cabcca4; TASK-240). The rest is the web version and its
+  site (the wasm32 build, the AudioWorklet output and its recovery, the collections index `orb
+  web-index`, GoatCounter, the Pages workflow), the web's own shortcuts (Ctrl+Shift+O,
+  Ctrl+Shift+Y), and upstream's backlog from task-317 on. Upstream's task-319 (`orb to-json` and
+  `orb from-json`, a readable JSON form of a song) is only a planned task there, with no code
+  yet. How later work comes in is choice 14 (Part 2.2).
 - **Not taken.** The landing page (removed in TASK-230), the VST3/CLAP plugin (TASK-231 and
   TASK-241), and upstream's backlog from task-176 on and its milestones from m-7 on, whose
   numbers collide with the fork's (AGENTS.md, "This fork"). Pull request 6's orb-mcp is not

@@ -1,13 +1,15 @@
 # Screen reader accessibility: what the program does
 
 This document describes what OpenRB-338's screen reader mode does, part by part, as of
-2026-11-28, and marks each part by its state:
+2026-11-29, and marks each part by its state:
 
 - **Does, heard (N):** built, covered by tests, and heard working with NVDA by the user
   (checklist item N of [accessibility_plan.md](accessibility_plan.md), Part 3; the passes of
   2026-11-07 and 2026-11-28).
 - **Does, not yet heard (N):** built and covered by tests; the by-ear check, item N, waits for
   the user (the plan's Part 2.1).
+- **Does, measured:** built and checked through the real window's UI Automation tree
+  (`tools/uia_tree.ps1`, section 6.3), with nothing new to hear.
 - **Fault heard (N): TASK-NNN:** built, but the user heard it go wrong; the bug task fixes
   it. A fault found outside the checklist's items has no N.
 - **Will do (TASK-NNN):** an open task in the backlog.
@@ -49,20 +51,21 @@ tree (`cargo test --release -p orb-ui --test a11y_baseline -- --nocapture`). On 
 With the mode on, the extra nodes are the nine sections (groups), the two drum grids and their
 2 x 12 x 16 cells. The two 303 step editors and the two grids take the focus too.
 
-The real window, read through UI Automation with `tools/uia_tree.ps1` (section 6.3), was last
-measured on 2026-11-07, before the upstream merges:
+The real window, read through UI Automation with `tools/uia_tree.ps1` (section 6.3), before
+the work, after it, and again after the upstream merges (`--demo`, no song):
 
-| | 2026-11-05, before the work | 2026-11-07, mode off | 2026-11-07, mode on |
-|---|---|---|---|
-| Elements | 256 | 198 | 593 |
-| that can take the focus | 254 | 194 | 198 |
-| of those, with a name | 4 | 194 | 198 |
-| Unnamed "Custom" elements | 250 | 0 | 0 |
+| | 2026-11-05, before the work | 2026-11-07, mode off | 2026-11-07, mode on | 2026-11-29, mode off | 2026-11-29, mode on |
+|---|---|---|---|---|---|
+| Elements | 256 | 198 | 593 | 200 | 595 |
+| that can take the focus | 254 | 194 | 198 | 196 | 200 |
+| of those, with a name | 4 | 194 | 198 | 196 | 200 |
+| Unnamed "Custom" elements | 250 | 0 | 0 | 0 | 0 |
 
 Before the work, Tab stopped on 250 silent places. On 2026-11-07 it stopped on 198 places that
-all say what they are, and the user's NVDA pass heard them reading as they should. The
-real-window count has not been repeated since the merges of 2026-11-18 and 2026-11-26 (the
-plan's Part 2.4).
+all say what they are, and the user's NVDA pass heard them reading as they should. On
+2026-11-29, after the merges of 2026-11-18 and 2026-11-26, every stop still has a name. The two
+stops more are buttons (62 then, 64 now) that came with the upstream merges.
+The same count under the OpenGL renderer (section 3.10) is identical, line for line.
 
 ### 1.2 At a glance
 
@@ -79,12 +82,13 @@ plan's Part 2.4).
 | Pitch Keys Make Notes | Does, heard (24) | 3.3 |
 | The drum grids | Does, heard (9) | 3.3 |
 | The key map of the mode | Does, heard (5) | 3.4 |
+| Ctrl shortcuts exact: nothing runs with Shift or AltGr added | Does, not yet heard (41) | 3.4 |
 | The numpad apart from the main keys | Does, heard (28) | 3.4 |
 | Announcements and the read-outs F2 to F4 | Does, heard (6, 21) | 3.5 |
 | The menu bar | Does, heard (13 to 17) | 3.6 |
 | Left and Right from menu to menu | Does, heard (36) | 3.6 |
-| A question opened from the menu | Does, heard for File > New (38); Initialize Song not yet | 3.6 |
-| Menu items that are off | Fault heard (26, 29, 38): TASK-250 | 3.6 |
+| A question opened from the menu | Does, heard for File > New (38); Initialize Song waits (38) | 3.6 |
+| Menu items that are off | Does, not yet heard (39); the fault heard in 26, 29 and 38 is fixed by TASK-250 | 3.6 |
 | The focus back after the menu bar | Does, heard (23) | 3.6 |
 | The Mods menu's checked entry | Does, heard (25) | 3.6 |
 | System file dialogs | Does, heard (11, 20) | 3.6 |
@@ -99,6 +103,7 @@ plan's Part 2.4).
 | The classic look | Does, heard (32) | 3.8 |
 | The names 808, 909, 303-1, 303-2 | Does, heard (30) | 3.2 |
 | With the mode off, as upstream | Does, heard (18) | 3.9 |
+| The window drawn with OpenGL when wgpu cannot start | Does, measured; optional check (42) | 3.10 |
 | Narrator, JAWS | Not tried | 3.10 |
 | Braille | Not checked | 3.10 |
 | Meters in decibels | Not built | 3.5 |
@@ -260,6 +265,14 @@ Every other key of the original keeps its meaning, whatever has the focus, so th
 keyboard still plays and programs the synths (Ctrl+F) or selects patterns (Ctrl+G). The panel's
 keys wait while a menu, a dialog or a window has the focus (TASK-202).
 
+**Does, not yet heard (41).** The Ctrl shortcuts (Ctrl+N, O, S, I, Z, D, E, F, G, M, and Ctrl+L
+in the in-app browser) run only as written: with Shift or Alt also held, none runs (TASK-255,
+from upstream). Before, Ctrl+Shift+S saved over the file as Ctrl+S does, and AltGr, which
+reaches the program as Ctrl+Alt, ran the shortcut of its letter, also while a character was
+being typed with it in a text field such as the mod chooser's filter. The keys of the mode in
+the table above are not these shortcuts and are not changed: Ctrl+Alt+Space still sets a flam,
+and Ctrl+Shift+Tab is still the 303's rest tap. With the mode off the rule is the same.
+
 **Does, heard (28).** On Windows the numpad's keys are told apart from the main
 keyboard's (a message hook, TASK-225), so they keep the original's transport meaning in every
 mode: numpad - and + change the tempo, numpad Enter plays, numpad * is Record. With Num Lock
@@ -304,14 +317,6 @@ has not been read.
   which the other menus could not be reached, and Right from Help left the bar for the
   Transport section. TASK-247 makes them go from menu to menu, wrapping, as in Windows, in
   screen reader mode (docs/ui_spec.md 18.2). Heard working on 2026-11-28.
-- **Menu items that are off. Fault heard (26, 29, 38): TASK-250.** An item that is turned
-  off (Export and the two Initialize items in pattern mode; Info, the pattern commands and the
-  pattern editors without a song; Undo with nothing to undo) cannot take the focus in egui, so
-  Up and Down skip it and NVDA never says it is there. On 2026-11-28 the user could not find
-  Export or Initialize Song. Will do (TASK-250), the user's choice of Windows' way: in screen
-  reader mode such an item is reached by Up and Down and read as "unavailable", and Enter on
-  it runs nothing and says why ("Needs song mode; F12 switches"). With the mode off, nothing
-  changes.
 - **The focus after the menu bar. Does, heard (23).** Leaving the bar (Escape, an item
   that opens no window, F10 or Alt again) gives the focus back to the control that had it. A
   window opened from a menu returns it there when it closes (TASK-212).
@@ -347,7 +352,8 @@ has not been read.
   Headless tests walk the bar with F10, the arrows and Enter for File > New, Edit >
   Initialize Song and File > Open (`tests/a11y_menu_question.rs`). File > New was heard
   working on 2026-11-28; Initialize Song could not be found (TASK-250, above).
-- **Menu items that are off. Does, not yet heard (39).** In a Windows menu an item that is
+- **Menu items that are off. Does, not yet heard (39); the fault heard in items 26, 29 and 38
+  is fixed by TASK-250, the user's choice of Windows' way.** In a Windows menu an item that is
   grayed out is still reached by Up and Down and read as "unavailable". egui skips a disabled
   widget, so File > Export Loop as Audio File and Edit > Initialize Song from Pattern Mode,
   off in pattern mode, were never reached and the user could not find them (2026-11-28, items
@@ -446,7 +452,14 @@ keyboard tests pass unchanged. The exceptions, decided by the user, apply in bot
 - the panel's keys wait while a menu is in use (TASK-202);
 - every start writes a run log, and Windows prefers DirectX 12 before Vulkan, so the program
   starts on more PCs (TASK-214, TASK-217);
-- the numpad's keys keep the original's meaning (TASK-225).
+- the numpad's keys keep the original's meaning (TASK-225);
+- two bug fixes that hold with the mode off as well: a question opened from the menu waits for a
+  new key (TASK-249), and ASIO's System default tries the drivers in turn and names the one that
+  did not open (TASK-251).
+
+Two later changes are upstream's own, ported by hand rather than merged, so they are not
+exceptions: the window opens with OpenGL when wgpu cannot start (TASK-254, section 3.10), and
+the Ctrl shortcuts are exact about Shift and Alt (TASK-255, section 3.4).
 
 The work stays in its own module with small hooks, so merging upstream stays simple, and it
 could be offered upstream. Upstream's web version would not get it (eframe 0.37's web runner
@@ -454,7 +467,16 @@ drops the AccessKit update), and the fork has no web version (TASK-198).
 
 ### 3.10 Screen readers, systems and braille
 
-- **NVDA on Windows. Does, heard (1 to 22).** The one combination the user has checked.
+- **NVDA on Windows. Does, heard.** The one combination the user has checked: items 1 to 22
+  on 2026-11-07, and items 23 to 25, 27, 28, 30, 32 to 34, 36 and half of 38 on 2026-11-28
+  (the plan's Part 3).
+- **The window's renderer. Does, measured (optional check, 42).** The window is drawn with wgpu
+  (on Windows DirectX 12 first, TASK-217), and when wgpu cannot start it is opened again with
+  OpenGL (TASK-254, docs/building.md "The window's renderer"). The screen reader does not
+  depend on it: AccessKit belongs to the window (egui-winit), not to the renderer. On
+  2026-11-29 `tools/uia_tree.ps1 -ScreenReader on -Dump` gave the same output under both,
+  line for line (595 elements, 200 stops, all named). `ORB_RENDERER=glow` forces OpenGL for a
+  check by ear.
 - **Narrator and JAWS. Not tried.** They read the same UI Automation tree, so they should get
   the names, roles and values; live regions and grid navigation may be spoken differently.
 - **VoiceOver and Orca. Will do (TASK-199, on hold).** AccessKit serves them, but the fork is
@@ -636,15 +658,16 @@ Automation request gets a placeholder element while AccessKit starts, so the scr
 with a fresh element. The main window shows only after its first frame, about 10 seconds after
 a first start on the test machine.
 
-The last output, on main at 6cc85ab (2026-11-07), `-ScreenReader on`:
+The last output, on 267ea1b with TASK-254 (2026-11-29), `-ScreenReader on`, the same under
+wgpu and under `ORB_RENDERER=glow`:
 
 ```text
 window: 'OpenRB-338 - Untitled'
-elements: 593
+elements: 595
 by type, named:
    384  DataItem, True
     88  Slider, True
-    62  Button, True
+    64  Button, True
     23  CheckBox, True
     14  Spinner, True
      9  Group, True
@@ -652,15 +675,18 @@ by type, named:
      2  DataGrid, True
      1  Menu, False
      1  Pane, False
-can take the focus: 198, of them with a name: 198
+can take the focus: 200, of them with a name: 200
 ```
 
 The 384 DataItems are the cells of the two drum grids (2 x 12 instruments x 16 steps, named
 "Bass drum, step 1, off", not focusable: the grid's active descendant is reported as the
 focus). The 88 Sliders are the 77 knobs, the 9 faders and the two step editors. The nine Groups
-are the sections, and the two DataGrids the grids ("Steps"). The 198 that take the focus are
-the 194 controls, the two step editors and the two grids. With `-ScreenReader off`: 198
-elements, 194 that take the focus, all named. The mod chooser and the other windows are not in
+are the sections, and the two DataGrids the grids ("Steps"). The 200 that take the focus are
+the 196 controls, the two step editors and the two grids. With `-ScreenReader off`: 200
+elements (86 Sliders, 64 Buttons, 23 CheckBoxes, 14 Spinners, 9 RadioButtons, the two step
+editors' displays as Text "Edit step 1", the menu and the pane), 196 that take the focus, all
+named. On 6cc85ab (2026-11-07) it was 593 and 198 with the mode on, 198 and 194 with it off,
+with 62 Buttons. The mod chooser and the other windows are not in
 the tree until they are open. The outputs of each earlier task are in this document's history
 (`git show df4d002:docs/accessibility.md`).
 
