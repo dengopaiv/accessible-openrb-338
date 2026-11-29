@@ -1109,6 +1109,9 @@ mod a11y_tests {
                         in_use_rows(ui, sr, &Some(reading()), true);
                     });
                 });
+                // no painter takes the font texture: epaint's debug check panics when an
+                // unapplied delta is dropped (plain `cargo test` keeps debug assertions)
+                out.textures_delta.clear();
             }
             let update = out.platform_output.accesskit_update.take().unwrap();
             let values: Vec<String> = update
