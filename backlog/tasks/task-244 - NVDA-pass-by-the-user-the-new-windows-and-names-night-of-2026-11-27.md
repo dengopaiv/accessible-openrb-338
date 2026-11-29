@@ -5,7 +5,7 @@ status: To Do
 assignee:
   - '@dengopaiv'
 created_date: '2026-11-27T21:55:00Z'
-updated_date: '2026-11-29T10:28:00Z'
+updated_date: '2026-11-29T10:49:00Z'
 labels:
   - ui
   - tests
@@ -71,4 +71,6 @@ Correction (TASK-251 review, 2026-11-28): item 31's ASIO message came from ReaRo
 2026-11-29: criteria 13 (item 41, TASK-255) and 14 (item 42, TASK-254, optional) added with the two upstream ports.
 
 2026-11-29, item 41 (criterion 13), the user's first try: Ctrl+Shift+S still started Save; AltGr letters type in the mod chooser's filter. The program tried was built at 11:50, before the fix of task-255 (12:14); the release was rebuilt at 12:27. Criterion 13 stays open until heard on the new build.
+
+2026-11-29, item 41 by script in the real window (keybd_event with scan codes, 150 ms per step, the window brought to the front with AttachThreadInput, NVDA running, screen reader mode on, Untitled song; dialogs found as UIA Window descendants of the main window): old build (11:50) opened 'Save song' on Ctrl+S, Ctrl+Shift+S and on Ctrl+Alt+S in the mod chooser; the build of 12:27 and the zip OpenRB-338-2026.1129.1043 open it on Ctrl+S only. The user's by-ear check on the new build is still open (criterion 13).
 <!-- SECTION:NOTES:END -->
