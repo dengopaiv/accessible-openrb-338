@@ -793,7 +793,7 @@ says how to report).
     2026-11-29, the first try: Ctrl+Shift+S still started Save, and AltGr letters could be typed
     in the mod chooser's filter. That try ran a program built before the fix (the release build
     in the checkout was from 11:50, the fix from 12:14), so it is to be heard again with
-    `targetelease\OpenRB-338.exe` built at 12:27 or later, or the next release.
+    `target\release\OpenRB-338.exe` built at 12:27 or later, or the next release.
 42. Optional: the window drawn with OpenGL (TASK-254). The program uses OpenGL by itself only
     when the usual graphics fail, which does not happen on your PCs, so this check forces it.
     In a command prompt in the program's folder, type `set ORB_RENDERER=glow`, then
