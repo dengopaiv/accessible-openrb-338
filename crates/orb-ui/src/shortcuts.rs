@@ -45,9 +45,21 @@ pub fn text(ctx: &Context, sc: &KeyboardShortcut) -> String {
     text_for(sc, ctx.os().is_mac())
 }
 
-/// Takes the shortcut's key press from the input, true if it was pressed.
+/// Takes the shortcut's key press from the input, true if it was pressed. Exact about Shift
+/// and Alt (task-255, upstream's task-324 and task-326): egui's logical matching ignores an
+/// extra one, so Ctrl+Shift+S would also be Ctrl+S (Save) and, on Windows where AltGr arrives
+/// as Ctrl+Alt, AltGr+S or AltGr+Z typing a letter would also run Save or Undo. Here a shortcut
+/// without Shift (Alt) is not taken while Shift (Alt) is held.
 pub fn consume(ui: &Ui, sc: &KeyboardShortcut) -> bool {
-    ui.input_mut(|i| i.consume_shortcut(sc))
+    ui.input_mut(|i| consume_in(i, sc))
+}
+
+/// [`consume`] on the input itself.
+pub fn consume_in(i: &mut egui::InputState, sc: &KeyboardShortcut) -> bool {
+    if (i.modifiers.shift && !sc.modifiers.shift) || (i.modifiers.alt && !sc.modifiers.alt) {
+        return false;
+    }
+    i.consume_shortcut(sc)
 }
 
 #[cfg(test)]

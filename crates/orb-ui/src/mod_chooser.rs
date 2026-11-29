@@ -394,7 +394,7 @@ impl App {
             *close = true;
             return outcome;
         }
-        if ctx.input_mut(|i| i.consume_shortcut(&shortcuts::CHOOSER_INFO)) && shown {
+        if ctx.input_mut(|i| shortcuts::consume_in(i, &shortcuts::CHOOSER_INFO)) && shown {
             outcome = Outcome::Info(st.cursor);
         }
         if !in_filter && !in_list {

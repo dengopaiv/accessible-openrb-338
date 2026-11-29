@@ -4099,3 +4099,76 @@ fn ctrl_i_opens_the_info_window_and_plain_i_stays_a_panel_key() {
     tap(&mut h, Modifiers::NONE);
     assert_eq!(focus(&h), 1, "plain I selects its pattern");
 }
+
+/// task-255 (upstream's task-324 and task-326): a shortcut is exact about Shift and Alt. With
+/// Shift added (Ctrl+Shift+S is often Save As elsewhere) or Alt added (on Windows AltGr arrives
+/// as Ctrl+Alt, so AltGr+S or AltGr+Z types a letter on some layouts), no Ctrl shortcut runs:
+/// not Open, Save, New, Info, Undo, Duplicate, the key modes or the pattern editor.
+#[test]
+fn a_shortcut_with_shift_or_alt_added_does_not_run() {
+    let key = |key, modifiers| Event::Key {
+        key,
+        physical_key: Some(key),
+        pressed: true,
+        repeat: false,
+        modifiers,
+    };
+    let song = root().join("tests/songs/diag/songs/303_saw_lowcut.rbs");
+    let mut h = Harness::with_menu();
+    h.open(&song);
+    h.frame(vec![]);
+
+    // Ctrl+O opens the browser; with Shift or Alt added it does not
+    h.frame(vec![
+        Event::ModifiersChanged(Modifiers::COMMAND),
+        key(egui::Key::O, Modifiers::COMMAND),
+    ]);
+    assert!(h.app.browsing(), "Ctrl+O is Open");
+    h.frame(vec![key(egui::Key::Escape, Modifiers::NONE)]);
+    assert!(!h.app.browsing(), "Escape closes the browser");
+    h.frame(vec![Event::ModifiersChanged(Modifiers::NONE)]);
+
+    for added in [Modifiers::SHIFT, Modifiers::ALT] {
+        let mods = Modifiers::COMMAND | added;
+        h.frame(vec![Event::ModifiersChanged(mods), key(egui::Key::O, mods)]);
+        h.frame(vec![Event::ModifiersChanged(Modifiers::NONE)]);
+        assert!(!h.app.browsing(), "{mods:?}+O is not Open");
+
+        h.app.doc.modified = false;
+        for k in [
+            egui::Key::N,
+            egui::Key::S,
+            egui::Key::I,
+            egui::Key::Z,
+            egui::Key::D,
+            egui::Key::F,
+            egui::Key::G,
+            egui::Key::E,
+        ] {
+            // the mode the key would set is not the current one, so a wrong run shows
+            let mode = if k == egui::Key::G {
+                KeyMode::Synth
+            } else {
+                KeyMode::Patterns
+            };
+            h.app.key_mode = mode;
+            // a song with no file: Save would go to Save As and open the browser (nothing is
+            // written either way)
+            let path = h.app.doc.path.clone();
+            if k == egui::Key::S {
+                h.app.doc.path = None;
+            }
+            h.frame(vec![Event::ModifiersChanged(mods), key(k, mods)]);
+            h.frame(vec![Event::ModifiersChanged(Modifiers::NONE)]);
+            assert!(!h.app.browsing(), "{mods:?}+{k:?} opened a browser");
+            assert!(
+                h.app.doc.path.is_some() == (k != egui::Key::S),
+                "{mods:?}+{k:?} was New"
+            );
+            h.app.doc.path = path;
+            assert!(!h.app.info_is_open(), "{mods:?}+{k:?} was Info");
+            assert_eq!(h.app.key_mode, mode, "{mods:?}+{k:?} set a mode");
+        }
+        assert!(!h.app.doc.modified, "{mods:?}: a shortcut changed the song");
+    }
+}

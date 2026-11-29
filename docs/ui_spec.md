@@ -1497,6 +1497,18 @@ the window, `App::menu`; the headless panel tests run without it) and the comman
 The Help menu is last in the bar. Its items are the list `HELP_ITEMS` in `menu.rs`, so a new item
 is one more entry.
 
+**The menu shortcuts are exact about Shift and Alt** (task-255, from upstream's task-324 and
+task-326). egui's own matching (`consume_shortcut`, "logical" matching) ignores an extra Shift
+or Alt, so before this Ctrl+Shift+S ran Save (which other programs often use for Save As),
+Ctrl+Shift+Z ran Undo, and on Windows, where AltGr arrives as Ctrl+Alt, AltGr with S, Z, N, D
+and the other letters of the shortcuts, which types a character on some keyboard layouts, also
+ran the shortcut. `shortcuts::consume` and `shortcuts::consume_in` (the browser's Ctrl+L and the
+mod chooser's Ctrl+I) take a shortcut without Shift only while Shift is up, and one without Alt
+only while Alt is up. No shortcut of the app has Shift or Alt, so with either held none runs.
+The panel's own keys (section 10) and screen reader mode's keys (section 20) are not these
+shortcuts and are not changed. Test: `tests/menu.rs`
+`a_shortcut_with_shift_or_alt_added_does_not_run`.
+
 - **Options > Audio Output (task-191).** `crates/orb-ui/src/audio_window.rs`, over
   `orb_player::control::Controller`. A centered, closable window (Escape closes it) with four
   drop-down lists, then a read-only "In use" block:
