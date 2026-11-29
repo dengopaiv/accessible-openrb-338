@@ -26,7 +26,9 @@ orb-cli = { path = "../orb-cli" }
 # The settings file (task-107).
 serde = { version = "1", features = ["derive"] }
 toml = "=0.9.12"
-eframe = "0.37.0"
+# `glow`: the window's second renderer, OpenGL through glutin (WGL on Windows), tried when wgpu
+# cannot start (task-254, upstream's task-328; docs/building.md, "The window's renderer").
+eframe = { version = "0.37.0", features = ["glow"] }
 # egui 0.37 has no default features: the panel asks for its fonts (`default_fonts`) itself,
 # besides eframe's defaults (without them every egui text is drawn as boxes, task-201).
 egui = { version = "0.37.0", features = ["default_fonts"] }

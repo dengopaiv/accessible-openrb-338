@@ -246,7 +246,8 @@ and `OPENRB_` names are not read any more and have no deprecated alias.
 | `ORB_UI_NO_CRASH_DIALOG` | OpenRB-338 | any non-empty value except `0` turns off the native box after a panic and after a start error, and the Windows Error Reporting box of a native crash (the logs and stderr stay; a native crash then ends the process with its exception code); tests set `1` | none |
 | `ORB_LOG` | OpenRB-338 (`crates/orb-ui/src/runlog.rs`, task-214) | the level of the libraries' messages in the run log: `off`, `error`, `warn` (the default), `info`, `debug`, `trace` | none |
 | `ORB_LOGO_T` | OpenRB-338 | seconds: freezes the logo's startup animation at that time (pictures; task-114, `crates/orb-ui/src/logo_anim.rs`) | none |
-| `ORB_GPU_INFO` | OpenRB-338 | `1` prints the graphics adapter wgpu chose (`scripts/appimage-smoke.sh`) | `OPENRB_GPU_INFO` |
+| `ORB_GPU_INFO` | OpenRB-338 | `1` prints the renderer (`renderer: wgpu` or `renderer: glow`), then the graphics adapter wgpu chose (`gpu: BACKEND TYPE NAME`, read by `scripts/appimage-smoke.sh`) or OpenGL's vendor, renderer and version (`gl: ...`); "The window's renderer" below | `OPENRB_GPU_INFO` |
+| `ORB_RENDERER` | OpenRB-338 (`renderers` in `crates/orb-ui/src/main.rs`, task-254) | `wgpu` or `glow` (also `gl`, `opengl`; any case): only that renderer is tried; unset or empty: wgpu, then OpenGL (glow) when wgpu cannot start; anything else prints a warning and uses the default ("The window's renderer" below; the debug kit's `-Renderer`) | none |
 | `ORB_UI_FRAME_STATS` | OpenRB-338 (`FrameStats`, `crates/orb-ui/src/app.rs`, task-153) | `1` prints, every 2 s of frames, the frames drawn per second and eframe's mean CPU time of a frame | none |
 | `ORB_UI_START_STATS` | OpenRB-338 (`start_stats`, `crates/orb-ui/src/app.rs`, task-179) | `1` prints the ms from the process's start to the first complete frame, and to every end of a background rasterizing at full resolution | none |
 | `ORB_BUILD_BRANCH` | `crates/orb-ui/build.rs`, `scripts/release-env.sh`, `scripts/build.sh` (passed into Docker), `release.yml` | `main` or `other`: makes the About box's hash the main form | `RB_BUILD_BRANCH` |
@@ -441,6 +442,7 @@ work as ever.
 | | `--play` | presses Play once the song is open (CPU measurements of the playing panel, task-153) |
 | | `ORB_LOGO_T=SECONDS` (variable) | freezes the logo's startup animation (task-114) at that time, on the panel and in About, for pictures of a moment |
 | | `ORB_UI_FRAME_STATS=1` (variable) | prints the frame rate and the CPU time per frame every 2 s (task-153) |
+| | `ORB_RENDERER=wgpu\|glow` (variable) | tries that renderer only (task-254, "The window's renderer") |
 | | `ORB_UI_START_STATS=1` (variable) | prints when the first complete frame was drawn and when the parts reached their full resolution, in ms since the start (task-179) |
 
 `OpenRB-338 --help` (also `-h`) prints `usage: OpenRB-338 [SONG]` and exits 0; a bad option or
@@ -489,9 +491,11 @@ written in `crates/orb-ui/src/main.rs`.
   the `ORB_*`, `WGPU_*` and `RUST_*` variables that are set.
 - **The stages,** each with the milliseconds since the start: the song of the command line
   (opened, or the error); the audio output (the device, rate, channels, sample format and whether
-  it is resampled, or the error); the window and graphics being created (`eframe::run_native`);
-  the window created, with the graphics adapter wgpu chose (backend, type, name, driver); the
-  app ready; the first frame drawn.
+  it is resampled, or the error); the window and graphics being created with a renderer
+  (`creating the window and the graphics with wgpu (eframe::run_native)`), and, when wgpu fails,
+  its error and the retry with OpenGL (task-254); the window created, with the graphics wgpu
+  chose (`graphics: wgpu, BACKEND, TYPE "NAME", driver ...`) or OpenGL's strings (`graphics:
+  OpenGL (glow), "VENDOR", "RENDERER", version "..."`); the app ready; the first frame drawn.
 - **The libraries' messages** through the `log` crate (wgpu, winit, eframe, cpal, AccessKit):
   warnings and errors, more with `ORB_LOG=info`, `debug` or `trace`; at most 2000 per run.
 - **The watchdog:** if no frame has been drawn 15 s after the start, a line says so and names
@@ -562,6 +566,62 @@ Vulkan, DiscreteGpu "Quadro P2000"`, first frame at 1425 ms.
 Before this change, the workaround on such a PC is `setx WGPU_BACKEND dx12` (a user variable,
 seen by programs started afterwards).
 
+## The window's renderer: OpenGL when wgpu cannot start (task-254)
+
+Taken from upstream's task-328 (its commit 937711d, 2026-11-28) and fitted to the fork's
+`main.rs`, which also has the run log (task-214), the DirectX 12 rule above (task-217) and the
+numpad hook (task-225).
+
+The window is drawn with eframe's wgpu renderer (egui-wgpu; on Windows the adapter of the rule
+above). When wgpu cannot start, OpenRB-338 opens the window again with eframe's OpenGL renderer,
+glow (egui_glow; glutin makes the context, WGL on Windows). Upstream's reason was a MacBook Air
+on macOS 11 that showed only "WGPU error: Parent device is lost"; on Windows the same fallback
+covers a PC whose DirectX 12 and wgpu-OpenGL adapters both fail with an error, a driver that
+answers wgpu's device request with an error, and a remote or virtual session without a usable
+DirectX 12 surface.
+
+- **Order.** wgpu first, then glow: wgpu stays the renderer wherever it works, and glow is only
+  the fallback (`main.rs` `DEFAULT_RENDERERS`).
+- **Which errors retry.** Any `eframe::Error::Wgpu` (no adapter, no surface, the device lost,
+  ...) before eframe made the app (`retries`): eframe calls the app's creator only after the
+  painter is up, so the app (the player, the song, the settings) still waits in a cell the
+  attempts share. An error after the app was made, or any other error (winit, the app's own),
+  does not retry. eframe keeps its winit event loop in a thread local, so the second
+  `run_native` in the same process works, and the numpad's message hook, set when the loop is
+  built, stays with it. The failed window is dropped with its error.
+- **What it does not cover.** A crash inside a graphics driver (task-217's Intel Vulkan crash) is
+  not an error: the process ends and nothing can be retried. The DirectX 12 rule above is still
+  the protection against that one.
+- **What the user is told.** stderr and the run log get `the wgpu renderer could not open the
+  window (ERROR); trying OpenGL (glow)`. When both fail, the box (and stderr and the run log)
+  says "OpenRB-338 could not open its window." with each renderer's error ("With wgpu: ...",
+  "With OpenGL (glow): ..."), the `WGPU_BACKEND` hint when wgpu found no adapter or surface, and
+  a line on `ORB_RENDERER`.
+- **`ORB_RENDERER=wgpu` or `glow`** tries that renderer only (testing and support; the box then
+  has its one error, as before). The debug kit's `-Renderer wgpu|glow` sets it.
+  `ORB_GPU_INFO=1` prints `renderer: wgpu` and `gpu: ...`, or `renderer: glow` and `gl: VENDOR,
+  RENDERER, VERSION`.
+- **Making wgpu fail on purpose** on a PC where it works: `WGPU_BACKEND=metal` (Windows has no
+  Metal: "Failed to create surface for any enabled backend").
+- **The screen reader is not affected.** AccessKit belongs to the window (egui-winit), not to
+  the renderer: the tree is the same under both.
+
+Checked on the development machine (Windows 11, Intel UHD 630 and NVIDIA Quadro P2000; release
+build, `--demo --size 624x510 --ppp 1 --screenshot`, `ORB_LOGO_T=10`, 2026-11-29):
+
+- nothing forced: `renderer: wgpu`, `gpu: Dx12 DiscreteGpu NVIDIA Quadro P2000`, exit 0;
+- `ORB_RENDERER=glow`: `gl: Intel, Intel(R) UHD Graphics 630, 3.3.0 - Build 31.0.101.2130`
+  (glutin's WGL context is on the integrated GPU), exit 0;
+- `WGPU_BACKEND=metal`: wgpu fails at 22 ms, glow's window is created at 136 ms and the first
+  frame drawn at 139 ms, exit 0;
+- `ORB_RENDERER=wgpu WGPU_BACKEND=metal`: the one-error text with the `WGPU_BACKEND` hint, exit 1;
+- the screenshots (780x665) under glow against wgpu differ in 59,680 of 518,700 pixels by at most
+  3 of 255 (antialiased edges), as upstream found on macOS;
+- `tools/uia_tree.ps1 -ScreenReader on -Dump` gives the same output under both renderers, line
+  for line: 595 elements, 200 that take the focus, all of them named;
+- `tools/win_diag.ps1 -Runs 1 -Demo -Renderer glow`: first frame after 0.2 s, and the report's
+  settings line says `renderer: glow only`.
+
 ## Debugging OpenRB-338 on another Windows PC (task-215)
 
 For a PC where OpenRB-338 does not start, or starts only sometimes (the user's Windows 10 PC,
@@ -608,7 +668,8 @@ break the test of how it was started (the review's note; checked with a folder `
 It starts OpenRB-338 three times (`-Runs N` for more), each with `RUST_BACKTRACE=full` and
 `ORB_LOG=info`, with the user's own settings, and watches the run log (task-214). The console
 says one line per run and the report's path. Options: `-Timeout S` (30), `-Backend
-dx12|vulkan|opengl` (`WGPU_BACKEND`), `-Demo` (no sound), `-Song PATH`, `-ExtraArgs 'TEXT'`
+dx12|vulkan|opengl` (`WGPU_BACKEND`), `-Renderer wgpu|glow` (`ORB_RENDERER`, task-254),
+`-Demo` (no sound), `-Song PATH`, `-ExtraArgs 'TEXT'`
 (passed as typed), `-LogLevel`, `-Exe PATH`.
 
 **4. Read the report**, `diag-reports\win_diag-YYYYMMDD-HHMMSS.txt` beside the program. Its

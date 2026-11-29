@@ -40,15 +40,17 @@
 // build keeps the console, for `dbg!` and panics.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
+use std::cell::RefCell;
 use std::io::Write as _;
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::rc::Rc;
 use std::sync::Arc;
 
-use eframe::egui;
 use eframe::egui_wgpu::WgpuError;
 #[cfg(test)]
 use eframe::egui_wgpu::wgpu::Backends;
+use eframe::{Renderer, egui};
 use orb_engine::tables::Tables;
 use orb_ui::app::{App, Shot};
 use orb_ui::browser::Mode;
@@ -400,55 +402,16 @@ fn main() -> ExitCode {
         link = Some(l);
     }
 
-    // The window starts maximized; an explicit --size opens at that size instead.
-    let viewport = egui::ViewportBuilder::default()
-        .with_title("OpenRB-338")
-        .with_app_id("OpenRB-338")
-        .with_icon(Arc::new(orb_ui::art::app_icon(256)))
-        // the menu bar is above the panel
-        .with_inner_size([size[0], size[1] + MENU_H])
-        // The minimum holds every window the user cannot resize (task-297; was half the panel,
-        // decision task-040).
-        .with_min_inner_size([MIN_WINDOW_W, MIN_WINDOW_H])
-        .with_maximized(!sized);
     // the graphics adapter: on Windows DirectX 12 first, Vulkan not loaded (task-217)
     let graphics = orb_ui::graphics::Rule::from_env();
     runlog::stage(&graphics.describe());
-    #[allow(unused_mut)]
-    let mut options = eframe::NativeOptions {
-        viewport,
-        wgpu_options: orb_ui::graphics::wgpu_options(&graphics),
-        ..Default::default()
-    };
-    // Windows: the numpad's keys apart from the main keyboard's (task-225)
-    #[cfg(windows)]
-    {
-        use winit::platform::windows::EventLoopBuilderExtWindows;
-        options.event_loop_builder = Some(Box::new(|builder| {
-            builder.with_msg_hook(orb_ui::numpad::hook);
-        }));
-    }
-    runlog::stage("creating the window and the graphics (eframe::run_native)");
-    let run = eframe::run_native(
-        "OpenRB-338",
-        options,
-        Box::new(move |cc| {
+    // The app is made by the first window that opens. It sits in a cell the attempts share: a
+    // renderer that fails before eframe calls it leaves it there for the next one (task-254).
+    let make_app: Rc<RefCell<Option<eframe::AppCreator<'static>>>> =
+        Rc::new(RefCell::new(Some(Box::new(move |cc| {
             // always dark, whatever the system theme (task-127; `App::show` keeps it)
             cc.egui_ctx.set_theme(egui::ThemePreference::Dark);
-            match &cc.wgpu_render_state {
-                Some(rs) => {
-                    let i = rs.adapter.get_info();
-                    runlog::stage(&format!(
-                        "window created; graphics: {:?}, {:?} \"{}\", driver \"{}\" {}",
-                        i.backend, i.device_type, i.name, i.driver, i.driver_info
-                    ));
-                    // ORB_GPU_INFO=1 prints the adapter wgpu chose (scripts/appimage-smoke.sh)
-                    if std::env::var_os("ORB_GPU_INFO").is_some_and(|v| v == "1") {
-                        eprintln!("gpu: {:?} {:?} {}", i.backend, i.device_type, i.name);
-                    }
-                }
-                None => runlog::stage("window created; graphics: no wgpu state"),
-            }
+            log_graphics(cc);
             if let Some(ppp) = ppp {
                 cc.egui_ctx.set_pixels_per_point(ppp);
             }
@@ -507,41 +470,211 @@ fn main() -> ExitCode {
                 app.panel.press("transport.play", 0.0);
             }
             runlog::stage("the app is ready; waiting for the first frame");
-            Ok(Box::new(app))
-        }),
-    );
-    // The window is closed, the settings are saved and the player has stopped: App and its
-    // Controller (the stream) were dropped inside run_native. When an ASIO driver was loaded
-    // the process ends without the DLLs' detach calls (task-193), also after a start error,
-    // since the audio output opens before the window.
-    match run {
-        Ok(()) => {
-            runlog::end("the window was closed");
-            orb_ui::crash::terminate_if_asio_was_used(0);
-            ExitCode::SUCCESS
+            Ok(Box::new(app) as Box<dyn eframe::App>)
+        }))));
+
+    let renderers = renderers(std::env::var("ORB_RENDERER").ok().as_deref()).unwrap_or_else(|w| {
+        eprintln!("OpenRB-338: {w}");
+        runlog::stage(&w);
+        DEFAULT_RENDERERS.to_vec()
+    });
+    let mut failed: Vec<(Renderer, eframe::Error)> = Vec::new();
+    for (n, &renderer) in renderers.iter().enumerate() {
+        let cell = Rc::clone(&make_app);
+        runlog::stage(&format!(
+            "creating the window and the graphics with {} (eframe::run_native)",
+            renderer_name(renderer)
+        ));
+        let result = eframe::run_native(
+            "OpenRB-338",
+            native_options(renderer, size, sized, &graphics),
+            Box::new(move |cc| {
+                let make = cell.borrow_mut().take().expect("the app is made once");
+                make(cc)
+            }),
+        );
+        // The window is closed, the settings are saved and the player has stopped: App and its
+        // Controller (the stream) were dropped inside run_native. When an ASIO driver was loaded
+        // the process ends without the DLLs' detach calls (task-193), also after a start error,
+        // since the audio output opens before the window.
+        match result {
+            Ok(()) => {
+                runlog::end("the window was closed");
+                orb_ui::crash::terminate_if_asio_was_used(0);
+                return ExitCode::SUCCESS;
+            }
+            Err(e) => {
+                let next = renderers.get(n + 1).copied();
+                let retry = next.is_some() && retries(&e, make_app.borrow().is_none());
+                if let (true, Some(next)) = (retry, next) {
+                    let line = format!(
+                        "the {} renderer could not open the window ({e}); trying {}",
+                        renderer_name(renderer),
+                        renderer_name(next)
+                    );
+                    eprintln!("OpenRB-338: {line}");
+                    runlog::stage(&line);
+                }
+                failed.push((renderer, e));
+                if !retry {
+                    break;
+                }
+            }
         }
-        Err(e) => {
-            let code = start_failed(&start_error_text(&e));
-            orb_ui::crash::terminate_if_asio_was_used(1);
-            code
-        }
+    }
+    let code = start_failed(&start_error_text(&failed));
+    orb_ui::crash::terminate_if_asio_was_used(1);
+    code
+}
+
+/// The renderers tried in turn when `ORB_RENDERER` is not set: wgpu (on Windows DirectX 12,
+/// then wgpu's own OpenGL backend, `orb_ui::graphics`), then eframe's OpenGL renderer glow when
+/// wgpu cannot start (task-254, upstream's task-328). glow is a fallback only.
+const DEFAULT_RENDERERS: [Renderer; 2] = [Renderer::Wgpu, Renderer::Glow];
+
+/// The renderers to try, from `ORB_RENDERER`: unset or empty the default order, `wgpu` or
+/// `glow` (also `gl`, `opengl`; any case) that one alone. Anything else is the warning to print
+/// (and the default is used).
+fn renderers(var: Option<&str>) -> Result<Vec<Renderer>, String> {
+    match var.map(|v| v.trim().to_ascii_lowercase()).as_deref() {
+        None | Some("") => Ok(DEFAULT_RENDERERS.to_vec()),
+        Some("wgpu") => Ok(vec![Renderer::Wgpu]),
+        Some("glow" | "gl" | "opengl") => Ok(vec![Renderer::Glow]),
+        Some(_) => Err(format!(
+            "ORB_RENDERER={} is not wgpu or glow; trying wgpu, then glow",
+            var.unwrap_or_default()
+        )),
     }
 }
 
-/// What the user is told when the window cannot be made: eframe's error, and for a wgpu
-/// error (no adapter for the backends asked for) how to pick another backend. Upstream's text
-/// (its issue #10); the backends themselves are the fork's rule, `orb_ui::graphics` (task-217),
-/// not upstream's `wgpu_backends`.
-fn start_error_text(e: &eframe::Error) -> String {
-    let mut text = format!("OpenRB-338 could not open its window: {e}");
-    if matches!(
+/// Whether a failed start tries the next renderer: a wgpu error (no adapter, no surface, the
+/// device lost, ...) before the app was made. Once the app was made the window ran, and its
+/// state (the player, the song) is gone with it; other errors (winit, the app's own) are not
+/// the renderer's. A crash inside a driver (task-217's) is not an error and cannot be retried.
+fn retries(e: &eframe::Error, app_made: bool) -> bool {
+    !app_made && matches!(e, eframe::Error::Wgpu(_))
+}
+
+fn renderer_name(r: Renderer) -> &'static str {
+    match r {
+        Renderer::Wgpu => "wgpu",
+        Renderer::Glow => "OpenGL (glow)",
+    }
+}
+
+/// The window's options for a renderer. The window starts maximized; an explicit --size opens
+/// at that size instead.
+fn native_options(
+    renderer: Renderer,
+    size: [f32; 2],
+    sized: bool,
+    graphics: &orb_ui::graphics::Rule,
+) -> eframe::NativeOptions {
+    let viewport = egui::ViewportBuilder::default()
+        .with_title("OpenRB-338")
+        .with_app_id("OpenRB-338")
+        .with_icon(Arc::new(orb_ui::art::app_icon(256)))
+        // the menu bar is above the panel
+        .with_inner_size([size[0], size[1] + MENU_H])
+        // The minimum holds every window the user cannot resize (task-297; was half the panel,
+        // decision task-040).
+        .with_min_inner_size([MIN_WINDOW_W, MIN_WINDOW_H])
+        .with_maximized(!sized);
+    #[allow(unused_mut)]
+    let mut options = eframe::NativeOptions {
+        viewport,
+        renderer,
+        wgpu_options: orb_ui::graphics::wgpu_options(graphics),
+        ..Default::default()
+    };
+    // Windows: the numpad's keys apart from the main keyboard's (task-225). eframe keeps its
+    // event loop for a second attempt, so this runs once, with the first window.
+    #[cfg(windows)]
+    {
+        use winit::platform::windows::EventLoopBuilderExtWindows;
+        options.event_loop_builder = Some(Box::new(|builder| {
+            builder.with_msg_hook(orb_ui::numpad::hook);
+        }));
+    }
+    options
+}
+
+/// The run log's line of the window's graphics, and with `ORB_GPU_INFO=1` the renderer and the
+/// adapter on stderr: `gpu: BACKEND TYPE NAME` (which scripts/appimage-smoke.sh reads) under
+/// wgpu, `gl: VENDOR, RENDERER, VERSION` under glow.
+fn log_graphics(cc: &eframe::CreationContext) {
+    let print = std::env::var_os("ORB_GPU_INFO").is_some_and(|v| v == "1");
+    if let Some(rs) = &cc.wgpu_render_state {
+        let i = rs.adapter.get_info();
+        runlog::stage(&format!(
+            "window created; graphics: wgpu, {:?}, {:?} \"{}\", driver \"{}\" {}",
+            i.backend, i.device_type, i.name, i.driver, i.driver_info
+        ));
+        if print {
+            eprintln!("renderer: wgpu");
+            eprintln!("gpu: {:?} {:?} {}", i.backend, i.device_type, i.name);
+        }
+    } else if let Some(gl) = &cc.gl {
+        use eframe::glow::HasContext as _;
+        // SAFETY: the context is current on this thread while eframe makes the app, and the
+        // three names are valid glGetString parameters.
+        let [vendor, name, version] = [
+            eframe::glow::VENDOR,
+            eframe::glow::RENDERER,
+            eframe::glow::VERSION,
+        ]
+        .map(|p| unsafe { gl.get_parameter_string(p) });
+        runlog::stage(&format!(
+            "window created; graphics: OpenGL (glow), \"{vendor}\", \"{name}\", version \
+             \"{version}\""
+        ));
+        if print {
+            eprintln!("renderer: glow");
+            eprintln!("gl: {vendor}, {name}, {version}");
+        }
+    } else {
+        runlog::stage("window created; graphics: no renderer state");
+    }
+}
+
+/// The WGPU_BACKEND hint for a wgpu error that found no adapter or surface for the backends
+/// asked for. The backends themselves are the fork's rule, `orb_ui::graphics` (task-217), not
+/// upstream's `wgpu_backends`.
+fn backend_hint(e: &eframe::Error) -> Option<&'static str> {
+    matches!(
         e,
         eframe::Error::Wgpu(WgpuError::RequestAdapterError(_) | WgpuError::CreateSurfaceError(_))
-    ) {
+    )
+    .then_some(concat!(
+        "No graphics adapter was found for the backends tried. The WGPU_BACKEND ",
+        "environment variable picks the graphics backend: vulkan, gl or dx12 (Windows ",
+        "tries dx12 first, then gl)."
+    ))
+}
+
+/// What the user is told when the window cannot be made: eframe's error of each renderer tried
+/// (upstream's text, its issue 10 and task-328), and for a wgpu error that found no adapter how
+/// to pick another backend.
+fn start_error_text(failed: &[(Renderer, eframe::Error)]) -> String {
+    let mut text = String::from("OpenRB-338 could not open its window");
+    match failed {
+        [] => text.push('.'),
+        [(_, e)] => text.push_str(&format!(": {e}")),
+        _ => {
+            text.push('.');
+            for (r, e) in failed {
+                text.push_str(&format!("\n\nWith {}: {e}", renderer_name(*r)));
+            }
+        }
+    }
+    for hint in failed.iter().filter_map(|(_, e)| backend_hint(e)) {
+        text.push_str("\n\n");
+        text.push_str(hint);
+    }
+    if failed.len() > 1 {
         text.push_str(concat!(
-            "\n\nNo graphics adapter was found for the backends tried. The WGPU_BACKEND ",
-            "environment variable picks the graphics backend: vulkan, gl or dx12 (Windows ",
-            "tries dx12 first, then gl)."
+            "\n\nThe ORB_RENDERER environment variable (wgpu or glow) tries one renderer ",
+            "only."
         ));
     }
     text
@@ -551,13 +684,8 @@ fn start_error_text(e: &eframe::Error) -> String {
 mod tests {
     use super::*;
 
-    #[test]
-    fn only_a_no_adapter_error_names_wgpu_backend() {
-        let e = eframe::Error::Wgpu(WgpuError::CustomNativeAdapterSelectionError("x".into()));
-        let t = start_error_text(&e);
-        assert!(t.contains("could not open its window"), "{t}");
-        assert!(!t.contains("WGPU_BACKEND"), "{t}");
-        let e = eframe::Error::Wgpu(WgpuError::RequestAdapterError(
+    fn no_adapter() -> eframe::Error {
+        eframe::Error::Wgpu(WgpuError::RequestAdapterError(
             eframe::wgpu::RequestAdapterError::NotFound {
                 active_backends: Backends::DX12,
                 requested_backends: Backends::DX12,
@@ -566,8 +694,82 @@ mod tests {
                 no_adapter_backends: Backends::DX12,
                 incompatible_surface_backends: Backends::empty(),
             },
-        ));
-        assert!(start_error_text(&e).contains("WGPU_BACKEND"));
+        ))
+    }
+
+    /// The error of upstream's Big Sur report (its task-328): "WGPU error: Parent device is
+    /// lost".
+    fn device_lost() -> eframe::Error {
+        use eframe::wgpu::wgc;
+        let e = wgc::instance::RequestDeviceError::Device(wgc::device::DeviceError::Lost);
+        eframe::Error::Wgpu(WgpuError::RequestDeviceError(e.into()))
+    }
+
+    #[test]
+    fn the_device_lost_text_is_the_reported_one() {
+        assert_eq!(
+            device_lost().to_string(),
+            "WGPU error: Parent device is lost"
+        );
+    }
+
+    #[test]
+    fn only_a_no_adapter_error_names_wgpu_backend() {
+        let e = eframe::Error::Wgpu(WgpuError::CustomNativeAdapterSelectionError("x".into()));
+        let t = start_error_text(&[(Renderer::Wgpu, e)]);
+        assert!(t.contains("could not open its window: "), "{t}");
+        assert!(!t.contains("WGPU_BACKEND"), "{t}");
+        assert!(!t.contains("ORB_RENDERER"), "{t}");
+        let t = start_error_text(&[(Renderer::Wgpu, no_adapter())]);
+        assert!(t.contains("WGPU_BACKEND"), "{t}");
+        assert!(t.contains("Windows tries dx12 first, then gl"), "{t}");
+    }
+
+    #[test]
+    fn a_wgpu_error_before_the_app_retries_with_glow() {
+        assert!(retries(&no_adapter(), false));
+        assert!(retries(&device_lost(), false));
+        let custom = eframe::Error::Wgpu(WgpuError::CustomNativeAdapterSelectionError("x".into()));
+        assert!(retries(&custom, false));
+        // once the app was made its window ran: no second window
+        assert!(!retries(&device_lost(), true));
+        // not the renderer's
+        assert!(!retries(&eframe::Error::AppCreation("x".into()), false));
+    }
+
+    #[test]
+    fn both_errors_are_in_the_text_when_both_fail() {
+        let glow = eframe::Error::NoGlutinConfigs(Default::default(), "no OpenGL".into());
+        let t = start_error_text(&[(Renderer::Wgpu, device_lost()), (Renderer::Glow, glow)]);
+        assert!(
+            t.starts_with("OpenRB-338 could not open its window.\n\nWith wgpu: "),
+            "{t}"
+        );
+        assert!(t.contains(&device_lost().to_string()), "{t}");
+        assert!(t.contains("\n\nWith OpenGL (glow): "), "{t}");
+        assert!(t.contains("no OpenGL"), "{t}");
+        assert!(t.contains("ORB_RENDERER"), "{t}");
+        assert!(!t.contains("WGPU_BACKEND"), "{t}");
+        // no adapter: the backend hint once
+        let glow = eframe::Error::NoGlutinConfigs(Default::default(), "none".into());
+        let t = start_error_text(&[(Renderer::Wgpu, no_adapter()), (Renderer::Glow, glow)]);
+        assert_eq!(t.matches("WGPU_BACKEND").count(), 1, "{t}");
+    }
+
+    #[test]
+    fn orb_renderer_picks_one_or_the_default_order() {
+        let both = vec![Renderer::Wgpu, Renderer::Glow];
+        assert_eq!(renderers(None), Ok(both.clone()));
+        assert_eq!(renderers(Some("")), Ok(both));
+        assert_eq!(renderers(Some("wgpu")), Ok(vec![Renderer::Wgpu]));
+        assert_eq!(renderers(Some("GLOW")), Ok(vec![Renderer::Glow]));
+        assert_eq!(renderers(Some(" gl ")), Ok(vec![Renderer::Glow]));
+        assert_eq!(renderers(Some("OpenGL")), Ok(vec![Renderer::Glow]));
+        assert!(
+            renderers(Some("metal"))
+                .unwrap_err()
+                .contains("ORB_RENDERER=metal")
+        );
     }
 
     fn parse(a: &[&str]) -> Result<Args, Exit> {

@@ -89,6 +89,7 @@ More, typed after win_diag:
 - Crash dumps of native crashes (Windows asks for administrator rights once; the setting
   stays until -DisableDumps):  win_diag -EnableDumps
 - Another graphics backend:  win_diag -Backend dx12   (or vulkan, or opengl)
+- OpenGL only, not wgpu:  win_diag -Renderer glow   (or wgpu: no OpenGL fallback)
 - Without sound:  win_diag -Demo
 - A song:  win_diag -Song "C:\My Songs\song.rbs"
 - Turn crash dumps off again:  win_diag -DisableDumps -Runs 0

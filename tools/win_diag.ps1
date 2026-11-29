@@ -49,6 +49,10 @@
     The graphics backend wgpu must use (WGPU_BACKEND): dx12, vulkan or opengl. Default: wgpu's
     own choice.
 
+.PARAMETER Renderer
+    The window's renderer (ORB_RENDERER, task-254): wgpu or glow (OpenGL) only. Default: wgpu,
+    then OpenGL when wgpu cannot start.
+
 .PARAMETER Demo
     Starts the program with --demo: the panel without sound (no audio device is opened).
 
@@ -91,6 +95,8 @@ param(
     [int]$Timeout = 30,
     [ValidateSet('', 'dx12', 'vulkan', 'opengl')]
     [string]$Backend = '',
+    [ValidateSet('', 'wgpu', 'glow')]
+    [string]$Renderer = '',
     [switch]$Demo,
     [string]$Song = '',
     [string]$ExtraArgs = '',
@@ -351,12 +357,13 @@ if ($Song -ne '') { $parts += ('"' + $Song + '"') }
 $argText = $parts -join ' '
 
 $saved = @{}
-foreach ($name in 'RUST_BACKTRACE', 'ORB_LOG', 'WGPU_BACKEND') {
+foreach ($name in 'RUST_BACKTRACE', 'ORB_LOG', 'WGPU_BACKEND', 'ORB_RENDERER') {
     $saved[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
 }
 $env:RUST_BACKTRACE = 'full'
 $env:ORB_LOG = $LogLevel
 if ($Backend -ne '') { $env:WGPU_BACKEND = $Backend }
+if ($Renderer -ne '') { $env:ORB_RENDERER = $Renderer }
 
 $cdb = Find-Cdb
 $results = @()
@@ -537,9 +544,12 @@ Add-Line ('Made: {0} (local time) by tools/win_diag.ps1' -f
 Add-Line "Program: $Exe"
 $backendText = 'wgpu chooses'
 if ($Backend -ne '') { $backendText = $Backend }
+$rendererText = 'wgpu, then OpenGL'
+if ($Renderer -ne '') { $rendererText = "$Renderer only" }
 $argReport = 'none'
 if ($argText -ne '') { $argReport = $argText }
 Add-Line ("Settings: $Runs run(s), timeout $Timeout s, graphics backend: $backendText, " +
+    "renderer: $rendererText, " +
     "ORB_LOG=$LogLevel, arguments: $argReport")
 Add-Line "Log folder: $logDir"
 # Logs of older portable versions (the fork's task-223) are in data\logs beside the program.
