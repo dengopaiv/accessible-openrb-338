@@ -408,7 +408,8 @@ scale has not been read). The user, 2026-11-30: "F4 is good as it is."
     with one message, "Audio output changed: NAME". "Audio device NAME was lost" is said once
     when the device is really gone: a named device that disappears, the default device
     unplugged (then the output goes to the new default with no second message), or a default
-    with none left. The program does not move back to the user's chosen device by itself: it is
+    with none left. The program does not move back to the user's chosen device by itself (the user's decision,
+    2026-11-30: "The program shouldn't switch back."): it is
     chosen again in the Device box;
   - after the program falls back from a device that is gone, the window shows the device in
     use, not the lost one, and that is never saved over the user's choice (TASK-234,

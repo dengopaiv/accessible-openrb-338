@@ -40,7 +40,8 @@ is plugged back in".
 - Plug the MiniFuse back in. NVDA says no "was lost". At most one message is spoken, and it
   names the device in use: "Audio output changed: NAME" (Windows may make the MiniFuse the
   default, or keep the other device). The sound is never silent for more than a moment.
-- The program does not move back to the MiniFuse by itself; pick it again in the Device box.
+- The program does not move back to the MiniFuse by itself; pick it again in the Device box
+  (your decision, 2026-11-30).
 
 **Worth repeating, if you have the time.** Items 1 to 22 were heard on 2026-11-07. The upstream
 merges of 2026-11-18 and 2026-11-26 moved the screen reader code into upstream's
