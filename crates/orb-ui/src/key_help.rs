@@ -472,7 +472,7 @@ fn screen_reader_group(is_mac: bool) -> Group {
             sr_row(
                 "Ctrl+Up / Ctrl+Down",
                 "Move the row focus to the previous / next row (wraps), without moving the \
-                 focus",
+                 focus. The row is spoken (\"Row focus: 909\")",
                 vec![
                     sr_ctrl(
                         Key::ArrowUp,

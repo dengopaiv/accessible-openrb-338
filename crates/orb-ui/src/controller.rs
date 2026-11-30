@@ -333,6 +333,7 @@ impl App {
             Action::Press(id) => Some(id.clone()),
             _ => None,
         };
+        let row_moved = matches!(action, Action::Focus(_));
         let mut hold = Hold {
             key: k,
             id: None,
@@ -367,6 +368,12 @@ impl App {
             Action::TapDrum(i) => self.panel.tap_drum(self.panel.focus == 2, i),
         }
         self.announce_key_effect(&before);
+        if row_moved {
+            // screen reader mode: Ctrl+Up / Ctrl+Down say the row that has the row focus now,
+            // once per press (TASK-259)
+            let row = announce::row_name(self.panel.focus);
+            self.announce(format!("Row focus: {row}"));
+        }
         if let Some(id) = pressed {
             self.announce_303(&before303, &id, self.key_focus);
         }

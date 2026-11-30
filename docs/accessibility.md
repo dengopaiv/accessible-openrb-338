@@ -74,7 +74,7 @@ The same count under the OpenGL renderer (section 3.10) is identical, line for l
 | Screen reader mode, Automatic on Windows | Does, heard (1, 19) | 3.1 |
 | Automatic on macOS and Linux | Not built (TASK-199 archived: Windows only) | 3.1 |
 | Nine sections, F6 and Tab | Does, heard (2, 3) | 3.2 |
-| The row focus spoken | Not built (TASK-259, to do) | 3.2 |
+| The row focus spoken | Does, tested only (TASK-259; item 43) | 3.2 |
 | Knobs and faders in physical units | Does, heard (7) | 3.3 |
 | An arrow key always changes what is heard | Does, heard (27) | 3.3 |
 | Spin buttons and pattern selectors | Does, heard (4, 7) | 3.3 |
@@ -177,10 +177,15 @@ synth and drum keys go to it (docs/ui_spec.md 20.2 and section 10).
 **Does, heard (30).** The names say 808, 909, 303-1 and 303-2, as upstream's visible
 text does (TASK-239). They were TR-808, TR-909 and Bass Line 1 and 2.
 
-**Not built.** The row focus is not spoken. Entering a machine's section says only the
-section's name, not that the machine now has the row focus, and Ctrl+Up / Ctrl+Down move the
-row focus silently. The proposal of 2026-11-05 meant both to be announced, and the user chose
-on 2026-11-30 to build it ("Announce focus."): TASK-259.
+**Does, tested only (TASK-259, item 43).** The row focus is spoken, as the user chose on
+2026-11-30 ("Announce focus."). Ctrl+Up and Ctrl+Down announce the row that has it, once per
+press, by the names of the sections: "Row focus: 909". A press is always said, also while the
+song plays, because it answers a key. Entering a machine's section that moves the row focus
+there announces "Row focus" once, after the screen reader has said the section's name (so the
+name is not said twice); when the machine already had the row focus, nothing is added. A
+held key says one message per press: its repeats move nothing and say nothing. With the mode
+off nothing is said (the announcer works in the mode only). Help > Keyboard Shortcuts' line
+for Ctrl+Up / Ctrl+Down says the row is spoken.
 
 ### 3.3 Controls
 
@@ -256,7 +261,7 @@ refined later (TASK-205, TASK-207, TASK-209):
 | Enter | In a 303's section that 303's Step (Program Synth mode); in any other section Play |
 | Up, Down, Page Up, Page Down, Home, End | Change the focused value (section 3.3) |
 | Left / Right | On a drum grid the step before / after; nothing elsewhere |
-| Ctrl+Up / Ctrl+Down | The original's row focus, without moving where you are |
+| Ctrl+Up / Ctrl+Down | The original's row focus, without moving where you are; the row is spoken ("Row focus: 909") |
 | Ctrl+Tab / Ctrl+Shift+Tab | The original's 303 tap: the playing step becomes a note / a rest |
 | Ctrl+M | Mods > Choose Mod (the mod chooser) |
 | Ctrl+I | File > Info; in the mod chooser, Mod Info of the selection |

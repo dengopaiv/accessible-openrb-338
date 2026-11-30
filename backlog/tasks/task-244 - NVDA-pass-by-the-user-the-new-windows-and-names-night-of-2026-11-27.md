@@ -5,7 +5,7 @@ status: To Do
 assignee:
   - '@dengopaiv'
 created_date: '2026-11-27T21:55:00Z'
-updated_date: '2026-11-30T12:44:00Z'
+updated_date: '2026-11-30T12:53:00Z'
 labels:
   - ui
   - tests
@@ -40,6 +40,7 @@ How: the user runs OpenRB-338 with NVDA in screen reader mode and goes through t
 - [ ] #12 By ear, checklist item 40 (docs/accessibility_plan.md, TASK-251): ASIO's System default names a driver that did not open, says what the program did, and the Driver and Device boxes read what is in use
 - [x] #13 By ear, checklist item 41 (docs/accessibility_plan.md, TASK-255): Ctrl+Shift+S does not save (the title keeps its *), Ctrl+Shift+O and Ctrl+Alt+O open nothing, Ctrl+S and Ctrl+O work as before; on a layout that types a letter with AltGr, that letter typed in the mod chooser's filter only types it (no Save As, no new song, no window)
 - [ ] #14 Optional, checklist item 42 (TASK-254): with ORB_RENDERER=glow the program reads as usual (F6, Tab, a knob, F5) and the run log says graphics: OpenGL (glow); if the user skips it, this criterion rests on the UI Automation measurement of 2026-11-29 (the same tree under both renderers)
+- [ ] #15 Item 43 of the NVDA checklist (the row focus is spoken, TASK-259): Ctrl+Up / Ctrl+Down say 'Row focus: <row>' once per press; entering the section of 303-2, 808 or 909 says 'Row focus' once, and 303-1 at the start says nothing
 <!-- AC:END -->
 
 ## Implementation Notes

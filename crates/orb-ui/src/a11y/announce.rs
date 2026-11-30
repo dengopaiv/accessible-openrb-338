@@ -135,7 +135,7 @@ impl KeyState {
 }
 
 /// The spoken name of row `r` (0..=3): "303-1", ..., "909".
-fn row_name(r: usize) -> &'static str {
+pub(crate) fn row_name(r: usize) -> &'static str {
     names::section_name(&format!("pattern{}", r + 1)).unwrap_or("Row")
 }
 

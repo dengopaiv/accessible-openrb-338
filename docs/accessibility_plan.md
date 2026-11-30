@@ -11,10 +11,10 @@ desktop fixes were taken from upstream (round 7 of Part 1.2): the window opens w
 wgpu cannot start, and the Ctrl shortcuts no longer run with Shift or Alt added. Two checks
 came with them, items 41 (heard working) and 42. On 2026-11-30 the user answered: only the
 Windows version matters, the web version does not, and macOS and Linux will not be developed
-in the fork (TASK-257 Done; TASK-199 and TASK-206 archived); and the row focus is to be spoken
-(TASK-259, to do). What is left: 7 checks by ear (2.1), 12 design choices that agents made and
-the user has not confirmed, 1 open choice (2.2), TASK-259 (2.3), and the known gaps that have
-no task yet (2.4).
+in the fork (TASK-257 Done; TASK-199 and TASK-206 archived); and the row focus is spoken
+(TASK-259, built, item 43). What is left: 8 checks by ear (2.1), 12 design choices that agents
+made and the user has not confirmed, 1 open choice (2.2), and the known gaps that have no task
+yet (2.4).
 
 The analysis behind the plan and a description of what the program does, part by part, are in
 [accessibility.md](accessibility.md). The behavior in detail is in docs/ui_spec.md section 20.
@@ -55,9 +55,10 @@ Not in scope:
   no task yet;
 - any web version: the fork is a local editor only (the user, 2026-11-05, TASK-198).
 
-**Done when** every task of m-7 is Done. Three are open on 2026-11-30: TASK-244 (the user's
-NVDA pass, which also waits for the checks of the fault fixes TASK-248, TASK-251 and TASK-254,
-all built), TASK-253 (a choice of the user's, Part 2.2) and TASK-259 (the row focus spoken).
+**Done when** every task of m-7 is Done. Two are open on 2026-11-30: TASK-244 (the user's
+NVDA pass, which also waits for the checks of the fault fixes TASK-248, TASK-251 and TASK-254
+and the row focus spoken, TASK-259, all built) and TASK-253 (a choice of the user's, Part
+2.2).
 TASK-199 and TASK-206 (macOS and Linux) were archived on 2026-11-30 (the user: "Mac and Linux
 version will not be developed by me, if anyone needs it, they can do it by themselves").
 
@@ -264,6 +265,11 @@ the README's screen reader section to match. No NVDA check.
   one: the same names, sections, Tab order, selectors, grids and step editor. Switching the
   look keeps the focus and says nothing. The classic panel's 808 instrument knob is not a stop
   (Part 2.2, choice 1).
+- **The row focus is spoken (TASK-259).** Ctrl+Up and Ctrl+Down say "Row focus: 909" (the
+  row's name) once per press, also while the song plays. Entering a machine's section that
+  moves the row focus says "Row focus" once, after the section's name; when the machine had it
+  already, nothing. With the mode off nothing changes. Help > Keyboard Shortcuts says it
+  (docs/accessibility.md 3.2, item 43).
 - **The names (TASK-239).** The spoken names say 808, 909, 303-1 and 303-2 (they were TR-808,
   TR-909, Bass Line 1 and 2), in the sections, F2, and Help > Keyboard Shortcuts.
 - **ASIO's System default (TASK-251).** ASIO has no default device, so System default opens
@@ -333,6 +339,7 @@ in Part 3's marks, and in the backlog (TASK-244).
 | 37 | Audio Output's lists: the spoken hint, Alt+Down, Up and Down, Escape keeping the focus | TASK-248 |
 | 40 | ASIO's System default: a driver that does not open is named, and the boxes read what is in use | TASK-251 |
 | 42 | Optional: the program drawn with OpenGL reads as usual | TASK-254 |
+| 43 | The row focus is spoken: Ctrl+Up / Ctrl+Down, and entering a machine's section | TASK-259 |
 
 **Heard working on 2026-11-28:** items 23 (TASK-212), 24 (TASK-211), 27 (TASK-213), 28
 (TASK-225), 30 (TASK-239), 32 (TASK-238), 33 (TASK-235) and 34 (TASK-236); in the second
@@ -453,8 +460,7 @@ Realtek ASIO (task-252 found it; TASK-253 holds the choice):
 
 | Task | Priority | What | State |
 |---|---|---|---|
-| TASK-244 | medium | The user's NVDA pass of the night's work: items 29, 31, 35, 37, 40 and 42 left | waiting for the user |
-| TASK-259 | medium | Speak the row focus: Ctrl+Up / Ctrl+Down and entering a machine's section (the user, 2026-11-30: "Announce focus.") | to do |
+| TASK-244 | medium | The user's NVDA pass of the night's work: items 26, 29, 31, 35, 37, 40, 42 and 43 left | waiting for the user |
 | TASK-253 | low | Decide: patch cpal so Realtek ASIO is listed and opens (choice 13 in Part 2.2) | your choice |
 
 TASK-199 (screen reader detection on macOS and Linux) and TASK-206 (a Linux file dialog fault)
@@ -802,6 +808,18 @@ says how to report).
     Closing the command prompt ends the setting; a program started from Explorer is not
     affected. The UI Automation tree under OpenGL was measured the same as the usual one, so
     this check is only for your confidence. ( )
+43. The row focus is spoken (TASK-259). Screen reader mode on, the song stopped:
+    - F6 to the Transport, then F6 to "303-1": NVDA says the section's name; no "Row focus"
+      follows if 303-1 already had the row focus (it does at the start). F6 to "303-2": NVDA
+      says the section's name and then "Row focus" once. Do the same for 808 and 909;
+    - Tab inside a section says nothing more about the row;
+    - Ctrl+Down says "Row focus: 909" when the row was 808, and wraps: from 909 it says "Row
+      focus: 303-1". Ctrl+Up goes the other way. One message per press, also with the song
+      playing; when you hold the key, only the first press speaks (the repeats move nothing);
+    - the focus does not move: you are still on the same control;
+    - F1 (Keyboard Shortcuts): the line for Ctrl+Up / Ctrl+Down says the row is spoken;
+    - Options > Screen Reader Mode > Off: Ctrl+Up / Ctrl+Down say nothing
+      new, as before. ( )
 
 ---
 

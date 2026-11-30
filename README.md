@@ -124,7 +124,7 @@ and programs the synths (Ctrl+F) or selects patterns (Ctrl+G).
 | Page Up / Page Down | Knob or fader by 8 or more, to a value spoken differently, nothing when none lies that way (by 8 with Speak Raw Values on); spin button by 10 clicks; pattern selector by one bank |
 | Home / End | Knob or fader to 0 / 127; pattern selector to A1 / D8; on a short spin button (pattern length, delay steps, PCF pattern) its ends; nothing on tempo, bar and loop |
 | Left / Right | On a drum grid: the step before / after, within the pattern's length. Nothing elsewhere, and nothing on a 303's step editor (Up / Down move its step) |
-| Ctrl+Up / Ctrl+Down | Moves the row focus to the previous / next row without moving where you are |
+| Ctrl+Up / Ctrl+Down | Moves the row focus to the previous / next row without moving where you are, and says the row |
 | Ctrl+Tab / Ctrl+Shift+Tab | Program Synth mode, a 303 in focus: the playing step becomes a note / a rest |
 | Ctrl+M | Choose Mod (below) |
 | Ctrl+E | The pattern editor window of the row you are on (below) |
@@ -188,7 +188,6 @@ Down on the drum grid choose the instrument.
   later waits for the next pass; outside what the checklist covers, expect rough places.
 - Detection of a running screen reader in Automatic is Windows only. Narrator, JAWS,
   VoiceOver and Orca are not tested, and neither is braille.
-- Moving the row focus (Ctrl+Up / Ctrl+Down, or entering a machine's section) is not spoken.
 - The drum grids are not a real table to the screen reader: each cell carries its
   instrument and step in its own text, and the arrow keys are the program's.
 - The meters are read as lit segments (F4), not decibels.

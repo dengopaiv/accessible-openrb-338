@@ -1587,8 +1587,13 @@ impl App {
             .memory(|m| m.focused())
             .and_then(|f| nav::section_of(&self.nav, f));
         if section.is_some() && section != self.nav_section {
-            if let Some(r) = section.and_then(nav::row_of_section) {
+            if let Some(r) = section.and_then(nav::row_of_section)
+                && r != self.panel.focus
+            {
                 self.panel.focus = r;
+                // the screen reader says the section's name as the focus enters it; this adds
+                // that the machine has the row focus now, once, and nothing when it had it
+                self.announce("Row focus");
             }
             self.nav_section = section;
         }

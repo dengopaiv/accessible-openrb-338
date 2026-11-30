@@ -951,7 +951,7 @@ wait (the windows paragraph below). With the mode off nothing here applies.
 | Up, Down | On a 303's step editor (task-190, section 20.5): the previous / next edit step, the panel's Back / Step (Home / End: step 1 / the pattern's last step); Left and Right do nothing there (decision task-209) |
 | Left, Right | On a drum grid: the step before / after (section 20.6). Nothing elsewhere |
 | Enter, Backspace | Enter as above. On a 303's step editor Enter is Step and Backspace Back, as the original's keys; the rest of the programming keys (pitch keys, `-` / `=`, `P`, `[`, `'`, `;`) are the original's, to the row focus (section 20.5) |
-| Ctrl+Up / Ctrl+Down | The row focus to the previous / next row, wrapping (the original's Up / Down), without moving the navigation focus |
+| Ctrl+Up / Ctrl+Down | The row focus to the previous / next row, wrapping (the original's Up / Down), without moving the navigation focus; the row is announced once per press ("Row focus: 909", task-259) |
 | Ctrl+Tab / Ctrl+Shift+Tab | The original's Tab / Shift+Tab: the playing step of the focused 303 becomes a note / a rest (Program Synth mode) |
 | Ctrl+M (Cmd+M) | Mods > Choose Mod...: the mod chooser, a dialog with a filter field and the list of mods (task-195, section 20.7). A menu shortcut like Ctrl+N, outside the key map; with the mode off Ctrl+M does nothing (the original's "Select Mod..." was Ctrl+M, section 18.0, which orb has not) |
 | Ctrl+I (Cmd+I), in the mod chooser | Mod Info of the selected mod without loading it (section 20.7) |
@@ -967,8 +967,10 @@ any widget of the frame registers); in a window (Keyboard Shortcuts, Info) Tab i
 The row focus follows the navigation: when the focus enters a machine's section (by Tab, F6, a
 screen reader's own navigation or a click) that machine gets the row focus, so the synth and
 tap keys go to it. Only entering another section moves it, so Ctrl+Up / Ctrl+Down stay until
-the focus leaves the section; a stay in the menu bar or a window keeps it too. Enter goes by
-the focused control's section instead (task-207). The sections are in section 20.2.
+the focus leaves the section; a stay in the menu bar or a window keeps it too. When entering a
+section moves the row focus, "Row focus" is announced once (nothing when the machine had it;
+task-259). Enter goes by the focused control's section instead (task-207). The sections are
+in section 20.2.
 
 The windows Keyboard Shortcuts, File > Info, Help > About and Mods > Info: when one opens (the
 newest when another is open), the focus moves into it at its second frame (the first is
