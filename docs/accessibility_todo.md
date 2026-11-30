@@ -1,6 +1,6 @@
 # Screen reader accessibility: what is to do
 
-**State on 2026-11-30, after the pass of the evening.** This is what is left of milestone m-7,
+**State on 2026-11-30, after item 40 was heard.** This is what is left of milestone m-7,
 written to work alone: the checks to hear with NVDA, each with its steps, and the gaps that
 have no task. What is done is in
 [accessibility_done.md](accessibility_done.md). The milestone, the ground rules and the
@@ -9,11 +9,11 @@ by part, is in [accessibility.md](accessibility.md).
 
 In short:
 
-1. [Checks by ear](#1-checks-by-ear): items 40 and 44.
+1. [Checks by ear](#1-checks-by-ear): item 44.
 2. [Choices to confirm](#2-choices-to-confirm): none left; all twelve were kept on 2026-11-30.
 3. [Known gaps, with no task](#3-known-gaps-with-no-task): one, a MIDI input port.
-4. [Open tasks](#4-open-tasks): TASK-244 (items 40 and 44).
-   Milestone m-7 is done when both are.
+4. [Open tasks](#4-open-tasks): none. Every task of milestone m-7 is Done; TASK-244, your
+   NVDA pass, closed with item 40 on 2026-11-30. Item 44 is TASK-260's check by ear.
 
 ## 1. Checks by ear
 
@@ -30,20 +30,6 @@ bug task with its own new item here.
 Run with screen reader mode on (Automatic turns it on while NVDA runs). The numbers are the
 checklist's, kept from the first pass: the items heard are in accessibility_done.md under the
 same numbers, and the next new item is 45.
-
-**40. ASIO's System default (TASK-251).** Unplug the MiniFuse first: with it plugged in,
-its ASIO driver is listed too and may open first. Then cpal, the audio library, lists only
-ReaRoute ASIO (x64) on your PC (Realtek ASIO answers no sample rate and is left out, TASK-252
-and TASK-253). Keep the volume low.
-- With REAPER not running: Options > Audio Output, Driver: ASIO, Device: System default. NVDA
-  says once "Audio output: ReaRoute ASIO (x64) did not open (sample clock or rate cannot be
-  determined or is not present; is its device connected, or the program it needs running?).
-  Back on WASAPI, System default." The Driver box then reads WASAPI, the Device box System
-  default, and the song plays.
-- With REAPER running, the same choice opens ReaRoute: no message, the Driver box reads ASIO,
-  the Device box System default, and the In use lines read ASIO: ReaRoute ASIO (x64).
-- After a restart the saved Driver is still ASIO with Device System default (it is not replaced
-  by the driver that opened).
 
 **44. Plugging a lost device back in says no loss (TASK-260).** Needs a build made after the
 fix. Keep the volume low. Fault heard in item 35: "it also announces the lost, when the device
@@ -84,11 +70,7 @@ report). Also not developed: macOS and Linux, and a web version.
 
 ## 4. Open tasks
 
-- **TASK-244** (medium, yours): your NVDA pass of the work since 2026-11-27. Only item 40 is
-  left.
-- **TASK-260** (built; the check is item 44): plugging a lost device back in announced a loss
-  (heard in item 35).
-
-For Claude's bookkeeping: item 40 is TASK-244's criterion 12; every other criterion is checked
-(14, item 42, rests on the UI Automation measurement, skipped as it allowed). Item 44 belongs to
-TASK-260 and is not one of TASK-244's criteria.
+None. TASK-244 (your NVDA pass of the work since 2026-11-27) is Done: item 40 was its last
+criterion, heard on 2026-11-30 ("40 works"). TASK-260 is Done too, and its check by ear is
+item 44 above. A fault heard in item 44 becomes a new bug task in m-7, with its own new item
+here; a new round of checks gets a new pass task rather than reopening TASK-244.

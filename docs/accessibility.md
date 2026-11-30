@@ -99,7 +99,7 @@ The same count under the OpenGL renderer (section 3.10) is identical, line for l
 | Dialogs, the error box, the unsaved-changes prompt | Does, heard (15, 16, 22) | 3.6 |
 | The Initialize Song question | Does, heard (29) | 3.6 |
 | Options > Audio Output | Does, heard (31, 35, 37); no loss announced on replugging (TASK-260, to hear: 44) | 3.6 |
-| Audio Output on ASIO's System default | Does, not yet heard (40) | 3.6 |
+| Audio Output on ASIO's System default | Does, heard (40) | 3.6 |
 | The 303 Pattern Editor windows | Does, heard (33) | 3.7 |
 | The 808 and 909 Pattern Editor windows | Does, heard (34) | 3.7 |
 | The classic look | Does, heard (32) | 3.8 |
@@ -413,8 +413,8 @@ scale has not been read). The user, 2026-11-30: "F4 is good as it is."
   - after the program falls back from a device that is gone, the window shows the device in
     use, not the lost one, and that is never saved over the user's choice (TASK-234,
     TASK-245);
-  - **ASIO's System default. Does, not yet heard (40); the fault heard in item 31 is fixed by
-    TASK-251.** ASIO has no default device, so Device at System default
+  - **ASIO's System default. Does, heard (40, 2026-11-30); the fault heard in item 31 is fixed
+    by TASK-251.** ASIO has no default device, so Device at System default
     on ASIO opens the first driver cpal lists. The user heard "Audio output: the output
     stream: sample clock or rate cannot be determined or is not present; using the System
     default with the default settings" (ASIO's own "no clock" error), after which the program

@@ -45,8 +45,9 @@ Not in scope:
   no task yet;
 - any web version: the fork is a local editor only (the user, 2026-11-05, TASK-198).
 
-**Done when** every task of m-7 is Done. One is open on 2026-11-30: TASK-244, the user's
-NVDA pass (accessibility_todo.md). TASK-199 and TASK-206 (macOS and Linux) were archived on
+**Done when** every task of m-7 is Done. On 2026-11-30 they all are: TASK-244, the user's
+NVDA pass, closed with item 40. One check by ear is left, item 44 (TASK-260's,
+accessibility_todo.md). TASK-199 and TASK-206 (macOS and Linux) were archived on
 2026-11-30 (the user: "Mac and Linux version will not be developed by me, if anyone needs it,
 they can do it by themselves").
 
@@ -88,8 +89,8 @@ they can do it by themselves").
   by ear, with the steps, as a new checklist item) and the state mark of its part in
   docs/accessibility.md.
 - A check that needs NVDA by ear is not done by the agent. The task narrows it to what the
-  tests show, and the by-ear part goes to the user's open pass task (TASK-244 now) and to
-  accessibility_todo.md, section 1. When the user hears it working, the item moves to
+  tests show, and the by-ear part goes to the user's open pass task (a new one, since TASK-244
+  is Done) and to accessibility_todo.md, section 1. When the user hears it working, the item moves to
   accessibility_done.md, section 5, under the same number.
 - Lines of Rust are at most 100 columns, and `cargo clippy --all-targets -- -D warnings` is
   clean.

@@ -3,8 +3,8 @@
 **State on 2026-11-30.** Everything built for milestone m-7 is merged and covered by tests: the
 panel, the menus, the dialogs, the mod chooser, upstream's newer windows (Audio Output, the
 Initialize Song question, the four pattern editors), the classic look, and the row focus
-spoken. The user heard 41 items of the NVDA checklist working: items 1 to 22 on 2026-11-07,
-and 19 more from 2026-11-28 to 2026-11-30. On 2026-11-30 the user also kept all twelve choices
+spoken. The user heard 42 items of the NVDA checklist working: items 1 to 22 on 2026-11-07,
+and 20 more from 2026-11-28 to 2026-11-30. On 2026-11-30 the user also kept all twelve choices
 the agents had made, and decided which of the known gaps are not wanted.
 
 What is left is in [accessibility_todo.md](accessibility_todo.md). The milestone, the ground
@@ -159,7 +159,7 @@ these added one criterion to TASK-244, the user's open NVDA pass.
 | TASK-247 | Menu bar: Left and Right from menu to menu, as in Windows, never out of the bar | (see git log) | heard, 36 |
 | TASK-250 | In a menu, an item that is off (Export, Initialize Song and Loop, Undo, the pattern commands and editors, Info, Demo Song) is reached by Up and Down, read as "unavailable"; Enter says why and runs nothing | (see git log) | heard, 39 |
 | TASK-249 | A question opened from the menu (File > New, Edit > Initialize Song) waits for a new key: the Enter that chose the item no longer answers it | (see git log) | heard, 38 |
-| TASK-251 | ASIO's System default tries the drivers in turn; a driver that does not open is named, with the reason and what was done | (see git log) | waiting, 40 |
+| TASK-251 | ASIO's System default tries the drivers in turn; a driver that does not open is named, with the reason and what was done | (see git log) | heard, 40 |
 
 **Round 7: upstream's desktop fixes (2026-11-29).** Of upstream's 49 commits after f83c54f
 (section 6, "The upstream merges"), two change the desktop app. Both were ported by hand, since
@@ -182,7 +182,8 @@ also found a test that failed on main.
 | TASK-253 | Decided: Realtek ASIO is left as it is | c143faa | none |
 
 TASK-199 and TASK-206 (macOS and Linux) were archived the same day: the fork is developed for
-Windows only.
+Windows only. TASK-244, the user's NVDA pass of the work since 2026-11-27, was closed the same
+day with item 40, its last criterion, so every task of m-7 is Done.
 
 **The documents (2026-11-28).** TASK-246 rewrote the plan into its done and to-do parts,
 docs/accessibility.md into a description of what the program does with each part's state, and
@@ -326,7 +327,7 @@ The second report of 2026-11-28:
   song mode first. The user chose Windows' way: in screen reader mode an item that is off
   stays in the arrows' order, is read as "unavailable", and Enter or Space on it says why
   once ("Needs song mode; F12 switches") and runs nothing.
-- **ASIO's System default (TASK-251), waiting (item 40).** Driver set to ASIO gave "Audio
+- **ASIO's System default (TASK-251), heard working (item 40, 2026-11-30).** Driver set to ASIO gave "Audio
   output: the output stream: sample clock or rate cannot be determined or is not present; using
   the System default with the default settings". ASIO has no default device, so the program
   took the first driver cpal lists. The first reading of the cause (the MiniFuse ASIO Driver,
@@ -355,11 +356,11 @@ The second report of 2026-11-28:
 The by-ear test of screen reader mode, run with NVDA and the release build, with screen reader
 mode on. The items heard working are here, with their steps, so any of them can be heard again.
 The items still waiting are in [accessibility_todo.md](accessibility_todo.md), section 1, under
-the same numbers (40 on 2026-11-30). Item 42 is here too, skipped by the user, as it allowed.
+the same numbers (44 on 2026-11-30). Item 42 is here too, skipped by the user, as it allowed.
 The next new item is 45.
 
 Items 1 to 22 were heard on 2026-11-07 (TASK-197); items 23 to 25, 27, 28, 30, 32 to 34 and 36
-on 2026-11-28; item 41 on 2026-11-29; items 26, 29, 31, 35, 37, 38, 39 and 43 on 2026-11-30.
+on 2026-11-28; item 41 on 2026-11-29; items 26, 29, 31, 35, 37 to 40 and 43 on 2026-11-30.
 (x) marks an item heard working.
 
 1. Start the program: the window title is spoken, and the focus is on the first control of the
@@ -619,6 +620,23 @@ on 2026-11-28; item 41 on 2026-11-29; items 26, 29, 31, 35, 37, 38, 39 and 43 on
     - With the screen reader mode off, Up and Down skip such items as before. (x)
 
     Heard working on 2026-11-30 ("39 checks").
+40. ASIO's System default (TASK-251). Unplug the MiniFuse first: with it plugged in, its ASIO
+    driver is listed too and may open first. Then cpal, the audio library, lists only ReaRoute
+    ASIO (x64) on your PC (Realtek ASIO answers no sample rate and is left out, TASK-252 and
+    TASK-253). Keep the volume low.
+    - With REAPER not running: Options > Audio Output, Driver: ASIO, Device: System default.
+      NVDA says once "Audio output: ReaRoute ASIO (x64) did not open (sample clock or rate
+      cannot be determined or is not present; is its device connected, or the program it needs
+      running?). Back on WASAPI, System default." The Driver box then reads WASAPI, the Device
+      box System default, and the song plays.
+    - With REAPER running, the same choice opens ReaRoute: no message, the Driver box reads
+      ASIO, the Device box System default, and the In use lines read ASIO: ReaRoute ASIO
+      (x64).
+    - After a restart the saved Driver is still ASIO with Device System default (it is not
+      replaced by the driver that opened). (x)
+
+    Heard working on 2026-11-30 ("40 works"). The first try, on 2026-11-28 in item 31,
+    gave an error with no driver named (TASK-251).
 41. The Ctrl shortcuts are exact (TASK-255), screen reader mode on (the rule is the same with it
     off):
     - Open a song that has a file, change something (a knob), and press Ctrl+Shift+S: nothing

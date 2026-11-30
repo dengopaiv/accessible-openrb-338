@@ -71,9 +71,8 @@ user went through the checklist with NVDA on Windows on 2026-11-07 and found it 
 second pass on 2026-11-28 heard the pattern editor windows, the classic look and most of the
 follow-ups working. The faults it found are fixed and were heard working on 2026-11-29 and
 2026-11-30, with Options > Audio Output, the Initialize Song question, the Export format kept,
-and the row focus now spoken. Two things are left: ASIO's System default (which picked a
-driver that could not open) waits to be heard, and plugging a lost audio device back in
-announces a loss again, which is to be fixed (the list is
+ASIO's System default, and the row focus now spoken. One thing is left: plugging a lost audio
+device back in announced a loss again; the fix is built and waits to be heard (the list is
 [docs/accessibility_todo.md](docs/accessibility_todo.md)). The fork is built and tested for
 NVDA on Windows only. With the mode off, OpenRB-338 behaves as upstream, with these
 exceptions in both modes: the panel's keys wait while a menu is in use, the numpad keeps the

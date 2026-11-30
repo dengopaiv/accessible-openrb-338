@@ -1,11 +1,11 @@
 ---
 id: TASK-244
 title: 'NVDA pass by the user: the new windows and names (night of 2026-11-27)'
-status: To Do
+status: Done
 assignee:
   - '@dengopaiv'
 created_date: '2026-11-27T21:55:00Z'
-updated_date: '2026-11-30T15:40:00Z'
+updated_date: '2026-11-30T17:11:00Z'
 labels:
   - ui
   - tests
@@ -37,7 +37,7 @@ How: the user runs OpenRB-338 with NVDA in screen reader mode and goes through t
 - [x] #9 By ear with NVDA (TASK-248): in Options > Audio Output in screen reader mode, NVDA reads each of Driver, Device, Sample rate and Buffer size with its value and then 'Alt+Down opens the list'; Alt+Down, Enter and Space open the list; Up and Down in the open list say each entry once and choose nothing; Enter or Alt+Up choose the highlighted entry, said once ('Sample rate: 48000 Hz'), and NVDA reads the box again; Escape closes the list, keeps the choice and NVDA reads the box again, a second Escape closes the window and the focus returns; on a closed box Up, Down, Home and End choose the previous, next, first and last entry at once, each said once; Help > Keyboard Shortcuts in screen reader mode has the line for these keys (checklist item 37)
 - [x] #10 By ear with NVDA (TASK-249): in screen reader mode, File > New chosen from the menu with unsaved changes (F10, Down, Enter) opens the question 'Save changes to ...?' and NVDA reads it, with the focus on Save: nothing is saved and no Save As opens until you answer (S or Enter on Save, D, or Escape); the same with Edit > Initialize Song from Pattern Mode (in song mode): NVDA reads the question and nothing is initialized until you press Enter on Initialize or Escape; Ctrl+N asks as before (checklist item 38)
 - [x] #11 By ear with NVDA (TASK-250): in screen reader mode, in pattern mode, Up and Down in File and Edit reach Export Loop as Audio File, Initialize Song and Initialize Loop from Pattern Mode and Undo; NVDA reads each as unavailable; Enter or Space says why once ('Needs song mode; F12 switches', 'Nothing to undo'), runs nothing and the menu stays open on the item; after F12 the items are read without unavailable and run (checklist item 39)
-- [ ] #12 By ear, checklist item 40 (docs/accessibility_plan.md, TASK-251): ASIO's System default names a driver that did not open, says what the program did, and the Driver and Device boxes read what is in use
+- [x] #12 By ear, checklist item 40 (docs/accessibility_plan.md, TASK-251): ASIO's System default names a driver that did not open, says what the program did, and the Driver and Device boxes read what is in use
 - [x] #13 By ear, checklist item 41 (docs/accessibility_plan.md, TASK-255): Ctrl+Shift+S does not save (the title keeps its *), Ctrl+Shift+O and Ctrl+Alt+O open nothing, Ctrl+S and Ctrl+O work as before; on a layout that types a letter with AltGr, that letter typed in the mod chooser's filter only types it (no Save As, no new song, no window)
 - [x] #14 Optional, checklist item 42 (TASK-254): with ORB_RENDERER=glow the program reads as usual (F6, Tab, a knob, F5) and the run log says graphics: OpenGL (glow); if the user skips it, this criterion rests on the UI Automation measurement of 2026-11-29 (the same tree under both renderers)
 - [x] #15 Item 43 of the NVDA checklist (the row focus is spoken, TASK-259): Ctrl+Up / Ctrl+Down say 'Row focus: <row>' once per press; entering the section of 303-2, 808 or 909 says 'Row focus' once, and 303-1 at the start says nothing
@@ -82,4 +82,12 @@ Correction (TASK-251 review, 2026-11-28): item 31's ASIO message came from ReaRo
 2026-11-30: items 38 and 39 heard working (the user: '38 checks.', '39 checks.'). Criteria 10 (the Initialize Song half of item 38, in song mode) and 11 (item 39, items that are off) checked.
 
 2026-11-30, the user's report: 26 works ('Probably intentional, but if you don't save anything, the format is forgotten. But otherwise, works.'); 29 works (criterion 1); 31 works (criterion 3); 35 works (criterion 7) 'but it also announces the lost, when the device is plugged back in' (a fault: TASK-260); 37 works (criterion 9); 40 not reported as heard, only 'Minifuse is an usb sound card. It's listed, when its plugged in.' (criterion 12 stays open); 42 skipped (criterion 14 rests on the UI Automation measurement of 2026-11-29, as it says); 43 checks (criterion 15).
+
+2026-11-30: item 40 heard working (the user: 'Yes. 40 works.'). Criterion 12 checked; every criterion is now checked.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The user's NVDA pass of the work of 2026-11-27 to 2026-11-30 is finished. Heard working: items 23 to 41 and 43 of the NVDA checklist (docs/accessibility_done.md, section 5); item 42 (OpenGL, optional) was skipped by the user and rests on the UI Automation measurement of 2026-11-29. Faults heard along the way became tasks and were fixed and heard: TASK-247, TASK-248, TASK-249, TASK-250, TASK-251, TASK-255, TASK-259; the replug fault of item 35 is TASK-260 (Done), whose check by ear is item 44 in docs/accessibility_todo.md, not one of this task's criteria. Closed 2026-11-30 with item 40.
+<!-- SECTION:FINAL_SUMMARY:END -->
