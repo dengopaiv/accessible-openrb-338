@@ -62,6 +62,7 @@ milestone that shaped it (marked "outside m-7"), and one work task's own choices
 | TASK-253 | 2026-11-30 | Realtek ASIO is left as it is: the driver answers no sample rate and cpal drops it. Use WASAPI, or an ASIO driver that answers (FlexASIO, ASIO4ALL). No patch of cpal, and no report to cpal's authors. |
 | (the user's answers, choices 1 to 12) | 2026-11-30 | All twelve choices the agents made in task-235, task-236 and task-238 kept as built: the classic panel's 808 instrument knob is not a stop (1); the 303 Pattern Editor has one Pattern spin button (2), no pitch mode (3), its keys in either keyboard mode (4), opens on the step editor's pinned pattern (5), and its steps are one control (6); the 808 and 909 Pattern Editors start their rows with Accent (7), have their own cursor from Bass drum, step 1 (8), the Tab order Pattern, Steps, Entry, Length, Shuffle, Shift, Copy, Paste, Clear (9), the grid's words and the Entry's two names (10), Ctrl and Alt not changing the Entry display (11), and one hi-hat clearing the other silently (12). The descriptions are in the history of accessibility_todo.md (`git show 539e9d9:docs/accessibility_todo.md`). |
 | (TASK-260, the user's answer) | 2026-11-30 | When a lost device (the MiniFuse) comes back, the program does not switch back to it by itself: "No. The program shouldn't switch back." It is chosen again in the Device box, as built. |
+| (TASK-261, the user's answers) | 2026-11-30 | "Merge now, rest later": what TASK-261 built (the port, Options > MIDI, Remote MIDI Control, Program Synth by MIDI, recording by MIDI, the speech) is merged; Quick Mapping, Sync to MIDI Clock and the MIDI and Sync LEDs are TASK-263, which waits until IDA is available on this PC. No MIDI port opens until the user chooses one (the original opens the first that opens; a WinMM port is held by one program, so opening one unasked would take a controller from another program), kept as built. The keyboard mode starts in Select Patterns, the original's default, for the computer keys and MIDI, and is saved between starts (upstream started in Program Synth): a change with the mode off, among the ground rules' exceptions. |
 | (TASK-261, the user's answers) | 2026-11-30 | A MIDI input port is made ("If possible, then a midi input should be made yes"): MIDI 1.0, not MIDI 2.0; everything in one task (the port, Remote MIDI Control, Quick Mapping, Sync to MIDI Clock, step programming); a control moved by MIDI is said once with its name and new value when the moves stop, also while the song plays. |
 | (the user's answers, the known gaps) | 2026-11-30 | Not wanted: braille ("No braille"); meters in decibels ("F4 is good as it is"); NVDA's table commands on the drum grids ("don't need to do anything there"); JAWS and Narrator ("I don't care about jaws, and I'll leave Narrator out. If anyone needs it, will test it and report."). |
 
@@ -186,6 +187,12 @@ also found a test that failed on main.
 TASK-199 and TASK-206 (macOS and Linux) were archived the same day: the fork is developed for
 Windows only. TASK-244, the user's NVDA pass of the work since 2026-11-27, was closed the same
 day with item 40, its last criterion, so every task of m-7 is Done.
+
+**Round 9: the MIDI input (2026-11-30).**
+
+| Task | What | Commit | By ear |
+|---|---|---|---|
+| TASK-261 | A MIDI 1.0 input port (WinMM) with Options > MIDI (Port, Channel, Remote MIDI Control, Keyboard mode), Remote MIDI Control with the Standard Mapping, Program Synth by MIDI, recording by MIDI; a control moved by MIDI said once when the moves stop, a lost port said once and not reopened. Quick Mapping, Sync to MIDI Clock and the LEDs are TASK-263 (waits for IDA). The keyboard mode starts in Select Patterns and is saved | (see git log) | to hear, 45 |
 
 **The documents (2026-11-28).** TASK-246 rewrote the plan into its done and to-do parts,
 docs/accessibility.md into a description of what the program does with each part's state, and

@@ -2695,14 +2695,15 @@ fn the_key_help_window_opens_centered_marks_the_mode_and_closes() {
     assert!(off.x < 3.0 && off.y < 3.0, "centered: {r:?} in {screen:?}");
     assert!(shapes.contains("Keyboard Shortcuts"));
     assert!(shapes.contains("Menu shortcuts"));
-    assert!(shapes.contains("Keyboard mode now: Program Synth"));
+    // Select Patterns, the default since the fork's task-261 (the original's)
+    assert!(shapes.contains("Keyboard mode now: Select Patterns"));
 
     // the other mode marks the other group
-    h.app.key_mode = orb_ui::keys::KeyMode::Patterns;
+    h.app.key_mode = orb_ui::keys::KeyMode::Synth;
     for _ in 0..2 {
         shapes = h.frame_shapes(vec![]);
     }
-    assert!(shapes.contains("Keyboard mode now: Select Patterns"));
+    assert!(shapes.contains("Keyboard mode now: Program Synth"));
 
     // Escape closes it
     h.frame(vec![esc()]);

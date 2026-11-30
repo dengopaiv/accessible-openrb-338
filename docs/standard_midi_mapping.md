@@ -1,9 +1,9 @@
-# The Standard MIDI Mapping of ReBirth 2.01 (task-182)
+# The Standard MIDI Mapping of ReBirth 2.01 (upstream's task-182)
 
 The original's predefined remote-control mapping: which MIDI message moves which panel control.
 The manual calls it **Standard Mapping** ("Remote MIDI Control", printed pages 127-134; the
 tables of "Appendix C: Standard MIDI Mapping Tables", pages 195-204). Its other mode, **Quick
-Mapping** (a user table of controller numbers), is task-188's; `docs/midi.md` is the original's
+Mapping** (a user table of controller numbers), is upstream's task-188's (in the fork: task-263, not made yet); `docs/midi.md` is the original's
 MIDI input as a whole (the input callback, the settings, the timing) and what orb does with it.
 
 Read in a read-only headless copy of `Rebirth.exe.i64` (2026-11-15). Every address is the exe's.
@@ -27,7 +27,7 @@ task-241), so the fork has only the Standard Mapping.
   compared at 0x409071), and its type `status & 0xF0` is 0x80, 0x90 or 0xB0 (0x4090A6). The same
   channel addresses every device: there is no channel per device. Every other message (pitch bend,
   aftertouch, program change, other channels) is dropped for remote control. (MIDI clock and the
-  other sync messages go to the DLL before this test, 0x40901B; task-184.)
+  other sync messages go to the DLL before this test, 0x40901B; upstream's task-184.)
 - **Dispatch.** The song window's idle handler `sub_42AC5D` (the window class's vtable slot at
   0x4BBFD8) drains up to 100 queued messages per idle call (0x42AD62) and hands each to
   `sub_42EAAF`, only for the window of the playing song (0x42AD58). `sub_42EAAF` takes 0x90 and
@@ -199,8 +199,13 @@ In mode 10 a note below 64 goes to the focused section (`+0x8C`; 0x42EBC4) for s
   intended 6 and 8). Note 40 toggles the view's byte `+0x6BC` ([G] the Flam button's state,
   `tr909.flam_button`), which the manual does not list.
 
-orb does not map these notes yet (the step programming lives in orb-ui's panel model, not in a
-player command); task-189 does.
+orb maps them (the fork's task-261): `orb_player::midi::program` gives an `Action::Program`
+for the focused row, and the app presses the panel's own button or step
+(`crates/orb-ui/src/midi_input.rs`, `docs/midi.md` 3.2): on a 303 the button's press as the
+computer key does, on the drums a step toggled as a click does (the 909's next of off, on,
+accent) and the instrument selected. The 909's notes 34 and 36 take their intended
+instruments 6 and 8 [G] (the plain `n - 28`), and note 40 presses the Flam button [G]. Only the
+note-on acts: the original's pressed look of a 303 button until the note-off is not drawn.
 
 ## 8. Defaults and settings
 
@@ -210,8 +215,9 @@ of the stored layout that was not traced), on Remote MIDI Control being on (defa
 0x41C293), on Standard (40) rather than Quick (41) mapping (default Standard, 0x41C29D; the
 dialog's radio, `sub_41E959` 0x41EABE / 0x41EACA), and on the keyboard mode (section 6).
 `docs/midi.md` has the settings. orb's layer listens to one channel (`StandardMapping::channel`,
-default 0 = channel 1), is on when its source feeds it, and has the mode. Nothing in the fork
-feeds it yet (upstream's plugin, removed by the fork's task-231 and task-241, did).
+default 0 = channel 1) and has the mode and the focus. The fork's MIDI input port feeds it when
+Remote MIDI Control is on (Options > MIDI, the fork's task-261, `docs/midi.md` section 3);
+upstream's plugin, removed by the fork's task-231 and task-241, fed it its host's events.
 
 ## 9. Differences from the manual
 
@@ -230,12 +236,12 @@ except where section 10 says otherwise).
    and the two bar notes (72, 73) do nothing in pattern mode (transport `+0x2C` tested at
    0x429C62, 0x429CA1, 0x429CC9). orb: the same.
 4. **Synth "Step" and "Back"** (p. 202, "Synth Section Switches"): "G0 31 Step", "F#0 30 Back".
-   The binary sends both notes to the Back button (section 7, OB-25); Step has no note. orb: not
-   mapped (section 7). (The DLL holds a copy of the 303's mapping with no caller found, `sub_100261F0`,
+   The binary sends both notes to the Back button (section 7, OB-25); Step has no note. orb: both
+   Back, as the binary (the fork's task-261). (The DLL holds a copy of the 303's mapping with no caller found, `sub_100261F0`,
    whose note 31 does step forward as the manual says; the exe never uses it: `docs/midi.md`
    4.2.)
 5. **909 note 40** (p. 204 lists 12..39): in Program Synth mode the binary toggles the 909 view's
-   byte `+0x6BC` on note 40 (section 7). orb: not mapped.
+   byte `+0x6BC` on note 40 (section 7). orb: the Flam button [G] (the fork's task-261).
 6. **PCF Pattern range** (p. 198 gives no range; p. 206, Appendix D: "the 34 PCF patterns"): CC
    94 is clamped to 0..54, the 55 patterns the DLL has (`docs/initial_investigation.md`, the PCF).
    orb: 0..54.
@@ -270,17 +276,16 @@ pattern-selection table.
 - **Velocity-0 note-on** is a note-off in orb (the MIDI convention: many keyboards and every
   sequencer send it for a release). The original's would toggle twice per key press on such a
   keyboard (OB-24).
-- **The copy-protected values** (CC 16, CC 21, CC 100, CC 101) take their intended values [G]
-  (sections 2.1, 3), not a computation from the protection globals. (The 909's program notes 34
-  and 36, section 7, are not mapped yet: task-189.)
-- **Always on.** The original's Remote MIDI Control is a preference, off by default [G] (section 8:
-  `sub_41C210` stores 0 at 0x41C293, under the unreconciled layout shift); orb's layer has no
-  on/off: it acts whenever a source feeds it. Whether a source feeds it is the source's choice
-  (the fork has none yet).
+- **The copy-protected values** (CC 16, CC 21, CC 100, CC 101, and the 909's program notes 34
+  and 36) take their intended values [G] (sections 2.1, 3, 7), not a computation from the
+  protection globals.
+- **Remote MIDI Control** is the app's setting (Options > MIDI, off by default as the
+  original's [G]); the layer itself has no on/off: the app feeds it only when it is on.
 - **Timing.** The original applies MIDI at the song window's idle time, up to 100 messages a call
   (section 1); orb's layer keeps each message's time and leaves when to apply it to the caller
   (`docs/midi.md`).
-- **The Program Synth notes** (section 7) are not mapped yet.
+- **The Program Synth notes** (section 7) act on the note-on only; the pressed look of a 303
+  button until the note-off is not drawn.
 - **The focus note** (65..68) gives orb's view its focus; the original's song msg 35 `{22, row}`
   is not sent (orb's engine has no use for it; the original has no live notes that could need
   it, `docs/midi.md` section 4).

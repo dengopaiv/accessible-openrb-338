@@ -1117,6 +1117,15 @@ impl Link {
         self.flush_marked();
     }
 
+    /// Whether the latest snapshot comes from a call that ran every command sent so far (the
+    /// panel's and [`Link::send`]'s): the MIDI layer's toggles take the song's state from it only
+    /// then, so a second toggle before the engine ran the first does not read the old state (the
+    /// fork's task-261).
+    pub fn caught_up(&mut self) -> bool {
+        let s = self.player.snapshot();
+        self.backlog.is_empty() && s.frames > self.mark && !s.pending
+    }
+
     /// Flushes the backlog and sets `mark` to the first snapshot that can show the commands:
     /// the call that has already started when they are pushed does not drain them, so the
     /// snapshot after the next call is the first (`frames` of the snapshot read before the push,

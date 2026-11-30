@@ -65,9 +65,14 @@ they can do it by themselves").
   - a bug fix that applies with the mode off too (TASK-251): on ASIO at System default the
     drivers are tried in turn, a driver that does not open gets its own message (its name, the
     reason, what was done), and after a fallback the Driver and Device boxes read what is in
-    use.
+    use;
+  - the keyboard mode (Program Synth / Select Patterns, one setting for the computer keys and
+    MIDI) starts in Select Patterns, the original's default, and is saved between starts
+    (TASK-261, the user's decision of 2026-11-30; upstream starts in Program Synth every time).
+    The tests that assume Program Synth at the start (keyboard.rs among them) set it.
 
-  The existing tests of `crates/orb-ui/tests` (keyboard.rs in particular) pass unchanged.
+  The existing tests of `crates/orb-ui/tests` (keyboard.rs in particular) pass unchanged, but
+  for the keyboard mode they start in (above).
 - Every accessible action goes through the same call as the mouse or the original's key:
   - on the panel, the `model::Panel` methods (`press`, `arrow`, `set_knob`, `set_fader`,
     `set_switch`, `select_instrument`, `set_step808`, `set_step909`, `tap_303`, `tap_drum`),

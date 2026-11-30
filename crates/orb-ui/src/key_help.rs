@@ -397,6 +397,13 @@ fn screen_reader_group(is_mac: bool) -> Group {
                 vec![],
             ),
             sr_row(
+                "In Options > MIDI",
+                "On a list box (Port, Channel, Keyboard mode): the keys of Options > Audio \
+                 Output's lists. Space on Remote MIDI Control turns it on or off. Escape \
+                 closes the window",
+                vec![],
+            ),
+            sr_row(
                 "Tab / Shift+Tab",
                 "The next / previous control of the panel, section by section (wraps). \
                  Entering a machine's section gives that machine the row focus",
@@ -1142,6 +1149,15 @@ mod tests {
             "{}",
             r.what
         );
+        // Options > MIDI's (the fork's task-261)
+        let midi = |on| {
+            groups(false, on)
+                .into_iter()
+                .flat_map(|g| g.rows)
+                .find(|r| r.keys == "In Options > MIDI")
+        };
+        assert!(midi(false).is_none());
+        assert!(midi(true).expect("the MIDI line").what.contains("Port"));
     }
 
     /// Every listed key of screen reader mode does what the window says.

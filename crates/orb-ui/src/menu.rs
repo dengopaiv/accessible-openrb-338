@@ -95,6 +95,8 @@ pub enum Cmd {
     KeyHelp,
     /// Options > Audio Output... (task-191).
     AudioOutput,
+    /// Options > MIDI... (the fork's task-261).
+    Midi,
     /// Help > About.
     About,
     /// "Choose file..." of the Mods menu: the browser for a mod.
@@ -1006,6 +1008,7 @@ impl App {
             Cmd::Info => self.show_info(),
             Cmd::KeyHelp => self.show_key_help(),
             Cmd::AudioOutput => self.show_audio(),
+            Cmd::Midi => self.show_midi(),
             Cmd::About => self.show_about(),
             Cmd::ChooseModFile => self.open_browser(Mode::ChooseMod),
             Cmd::ChooseMod => self.show_chooser(),
@@ -2033,6 +2036,9 @@ impl App {
             }
             if item(ui, "Audio Output...", None) {
                 *cmd = Some(Cmd::AudioOutput);
+            }
+            if item(ui, "MIDI...", None) {
+                *cmd = Some(Cmd::Midi);
             }
             ui.menu_button("Screen Reader Mode", |ui| {
                 for v in ScreenReaderSetting::ALL {

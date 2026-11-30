@@ -43,6 +43,7 @@ impl Harness {
             time: 0.0,
             _audio: None,
         };
+        h.app.key_mode = KeyMode::Synth;
         h.frame(vec![], Modifiers::NONE);
         h
     }
@@ -342,6 +343,8 @@ fn the_drum_tap_keys_set_instruments_on_the_playing_step() {
 
 #[test]
 fn ctrl_f_and_ctrl_g_switch_the_mode_and_the_patterns_mode_selects_patterns() {
+    // the app starts in Select Patterns, the original's default (the fork's task-261)
+    assert_eq!(App::new(Panel::new(), None).key_mode, KeyMode::Patterns);
     let mut h = Harness::new();
     assert_eq!(h.app.key_mode, KeyMode::Synth);
     h.key_with(Key::G, Some(Key::G), Modifiers::COMMAND);

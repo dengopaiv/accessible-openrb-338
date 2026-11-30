@@ -109,7 +109,7 @@ The same count under the OpenGL renderer (section 3.10) is identical, line for l
 | Narrator, JAWS | Not wanted (not tried) | 3.10 |
 | Braille | Not wanted (not checked) | 3.10 |
 | Meters in decibels | Not wanted (F4 reads lit segments) | 3.5 |
-| A MIDI input port | Not built yet (TASK-261, started 2026-11-30) | 3.10 |
+| A MIDI input port and Options > MIDI | Does, tested only (TASK-261; to hear: 45) | 3.6 |
 
 ## 2. How it is built
 
@@ -439,6 +439,24 @@ scale has not been read). The user, 2026-11-30: "F4 is good as it is."
     on (TASK-234). A later fallback of the controller itself is shown and not saved
     (TASK-245).
 
+- **The MIDI input port and Options > MIDI. Does, tested only (TASK-261; to hear: 45).** The
+  original had one MIDI input (Remote MIDI Control, docs/midi.md). Options > MIDI... is read as
+  Options > Audio Output: a Dialog named MIDI, the focus on Port, the named combo boxes Port,
+  Channel and Keyboard mode with the hint "Alt+Down opens the list" and the same keys, Escape
+  on an open list keeping the focus on its box, one announcement per change ("Port: Keys",
+  "Channel: 2", "Select patterns from keyboard"), and the check box Remote MIDI Control. With
+  it on, a control moved by MIDI is said once with its name and new value when the moves stop
+  for 0.3 s ("303-1 Cutoff: 1.24 kilohertz"), also while the song plays; the controls of one
+  burst each once, in the order they first moved, in one message; a pattern, the row focus, the
+  transport and a Program Synth press likewise; a focused control is left to the screen reader.
+  A lost port is said once ("MIDI input Keys was lost") and not opened again by itself; the
+  Port box then reads "Keys (not open)". With the mode off the window is egui's and nothing is
+  said, but the port works (docs/midi.md 3.3, docs/ui_spec.md 18; tests
+  `crates/orb-ui/tests/a11y_midi.rs`). Quick Mapping, Sync to MIDI Clock and the MIDI and Sync
+  lights are TASK-263, which waits until IDA is available on this PC (docs/midi.md 3.4). The
+  keyboard mode starts in Select Patterns, the original's default, and is saved (the user's
+  decision of 2026-11-30, in both modes).
+
 ### 3.7 The pattern editor windows
 
 Edit > 303-1, 303-2, 808 and 909 Pattern Editor, or Ctrl+E on a row, open a window for one
@@ -517,11 +535,6 @@ drops the AccessKit update), and the fork has no web version (TASK-198).
   developed in the fork.
 - **Braille. Not wanted.** No one has checked what a braille display shows (the user,
   2026-11-30: "No braille").
-- **A MIDI input port. Not built yet: TASK-261.** The original had one (Remote MIDI Control
-  and Sync to MIDI Clock, docs/midi.md). The user kept orb-player's MIDI layer for a MIDI
-  input port later (2026-11-27), and on 2026-11-30 asked for the port: MIDI 1.0, everything in
-  one task, and a control moved by MIDI said once with its name and new value when the moves
-  stop, also while the song plays.
 
 ## 4. Decisions
 

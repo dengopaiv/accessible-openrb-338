@@ -38,6 +38,10 @@ and Windows.
 - **Audio export** of the loop to WAV, FLAC or Ogg Vorbis.
 - **Plays from the computer keyboard:** program the synths and select patterns without a mouse
   (Help > Keyboard Shortcuts).
+- **A MIDI input** (Windows, MIDI 1.0), as the original's: Options > MIDI chooses the port and
+  the channel; Remote MIDI Control moves the panel's knobs, switches and patterns from a
+  controller with the original's Standard Mapping, records the moves in song mode, and in
+  Program Synth mode programs the focused section's steps from a keyboard.
 - **Pattern commands:** cut, copy, paste and duplicate a pattern, with one level of undo (the
   Edit menu).
 - **`orb`, a command-line tool,** to work with songs and mods from the terminal:
@@ -51,7 +55,9 @@ and Windows.
 
 ## Not implemented
 
-- ReWire, and MIDI input or sync in the standalone application.
+- ReWire; the original's Quick Mapping and Sync to MIDI Clock of the MIDI input, and its MIDI
+  and Sync lights (drawn dark): TASK-263, which waits until the original's code can be read for
+  them.
 - Mod themes other than the classic panel: a mod's panel art is drawn as it is, with no
   higher-resolution sets.
 - The original's other Edit menu functions on patterns (clear, shift, randomize and the like).
@@ -80,7 +86,9 @@ original's keys, on Windows the program prefers DirectX 12 for its graphics and 
 log of each start (both so it starts on more PCs; a start that fails is described in
 [docs/building.md](docs/building.md)), and two bug fixes hold in both modes: a question opened
 from the menu waits for a new key, and ASIO's System default tries the drivers in turn and
-names the one that did not open. The sound engine is not touched, so the output stays
+names the one that did not open. The keyboard mode starts in Select Patterns, the original's
+default (it was Program Synth), and is remembered between starts (the user's decision of
+2026-11-30). The sound engine is not touched, so the output stays
 identical to the original's. The `orb` command line tool (render, play, info, mods) needs no
 mode. What changed in each release of the fork is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -175,6 +183,13 @@ line by line with Tab. Options > Audio Output names its four lists (Driver, Devi
 rate, Buffer size), says a change once, and its "In use" lines are reached with Tab. A question
 (unsaved changes, Replace, Initialize Song from Pattern Mode) takes the focus on its default
 answer. When a window closes the focus goes back where it was.
+
+**MIDI.** Options > MIDI... names its lists as Audio Output does (Port, Channel, Keyboard mode)
+and has the check box Remote MIDI Control. With it on, a knob, switch or pattern moved from a
+MIDI controller is said once with its name and new value when you stop moving it ("303-1
+Cutoff: 1.24 kilohertz"), also while the song plays; several moved together are said in the
+order you moved them. A controller unplugged is said once ("MIDI input NAME was lost"); plug it
+back in and choose it again in the Port list.
 
 **The classic look.** View > Classic reads and works the same as View > Modern; switching keeps
 your place and says nothing. The classic panel's round 808 instrument knob is skipped: Up and

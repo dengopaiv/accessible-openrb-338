@@ -1,11 +1,13 @@
 # MIDI in ReBirth 2.01 and in orb
 
 MIDI came into scope on 2026-11-13 (milestone m-7). This is the general MIDI document: the
-original's MIDI input, its settings, and what orb does with them. Tasks extend it: task-182 (this
-document and the Standard Mapping), task-183 (notes played live: the original has none, section
-4), task-184 (MIDI clock), task-188 (the standalone app's ports, Quick Mapping, the MIDI LED,
-recording by MIDI), task-199 (upstream's plugin's own note mapping, section 5; the plugin is
-not part of this fork).
+original's MIDI input, its settings, and what orb does with them. Tasks extend it, by
+upstream's numbers (github.com/pingw33n/openrb-338; the fork's tasks of the same numbers are
+others): task-182 (this document and the Standard Mapping), task-183 (notes played live: the
+original has none, section 4), task-184 (MIDI clock), task-188 (the standalone app's ports,
+Quick Mapping, the MIDI LED, recording by MIDI), task-199 (upstream's plugin's own note
+mapping, section 5; the plugin is not part of this fork). In the fork, the MIDI input port is
+the fork's task-261 (section 3).
 
 **The mapping itself** (which CC and which note moves which control, with the addresses and the
 differences from the manual) is `docs/standard_midi_mapping.md`; this document does not repeat it.
@@ -21,10 +23,12 @@ Sources: the manual (`rebirth_2.01_manual.pdf`, "Remote MIDI Control", printed p
   `sub_4A2432`, matched by name at start, 0x40E0E5) [C]. ReBirth sends no MIDI (p. 127).
 - **The callback** `sub_408FD4(time_ms, status, d1, d2)` (the parser's slot 1) [C]:
   1. when Sync to MIDI Clock is on (`sub_409FD0`), passes every message to the DLL's sync handler
-     `dword_4DA5D4` with `time * 1000` (0x40901B; task-184);
+     `dword_4DA5D4` with `time * 1000` (0x40901B; upstream's task-184; the fork's task-261,
+     section 3.4);
   2. when Remote MIDI Control is on (`sub_409855`), the channel matches the preferences' and the
      type is note off, note on or control change (0x409071..0x4090A6), it maps the message through
-     the Quick Mapping table when Quick Mapping is chosen (`sub_409531`, `sub_410F74`; task-188),
+     the Quick Mapping table when Quick Mapping is chosen (`sub_409531`, `sub_410F74`;
+     upstream's task-188; section 3.4),
      queues it in a ring of 512 16-byte records (`+0x538`, write index `+0x2538`, 0x409104), and
      stores the first data byte at `+0x532` (0x40913D; [G] the controller number the Quick
      Mapping dialog's Learn field shows, task-188), then calls `sub_47FE66` (not read).
@@ -57,34 +61,107 @@ the MIDI fields 44 bytes lower in the stored layout than the constructor writes 
 the defaults of the three shifted fields are [G]. On the test machine the MIDI section is greyed
 (no port: `docs/test_machine.md` section 5).
 
-## 3. What orb does (task-182)
+## 3. What orb does (the fork's task-261; the layer is upstream's task-182)
 
-- **The layer.** `crates/orb-player/src/midi.rs`: a MIDI byte parser (`Parser`: running status,
-  real-time bytes inside messages, system exclusive skipped, stray data bytes dropped) and the
-  Standard Mapping (`StandardMapping`), which turns timed MIDI bytes into timed `Action`s, each
-  with the player's `Command` (`Action::command`) or a view change (the shown bank, the focus,
-  the selected drum instrument, the keyboard mode). It does not know where the bytes come from:
-  in this fork nothing feeds it yet (upstream's plugin fed it its host's events; the plugin,
-  with its host-event code, is removed from the fork, the fork's task-231 and task-241); a MIDI
-  input port of the app would, which the fork does not have yet. The user kept the layer for
-  that (2026-11-27, the fork's task-241).
-  Which 64-frame block applies an action is the caller's choice; the layer only keeps the
-  time.
-- **The state.** The toggles read a `State` (the mixer's switches, the effects' on switches, the
-  sections' on switches and patterns, the transport) that the caller refreshes from the player's
-  snapshot (`StandardMapping::follow`); the layer updates it with each action it gives, so two
-  toggles in a row work before the engine has run.
-- **The panel.** `orb_ui::link::Link::send` sends the commands as the panel's own, and the panel
-  shows the new values from the snapshot (`Link::follow`), as for a mouse change
-  (`crates/orb-ui/tests/midi.rs`).
-- **Settings.** One channel (`StandardMapping::channel`, default channel 1), the keyboard mode
-  (`StandardMapping::mode`, default Select Patterns); no menu item, setting, port, LED or Quick
-  Mapping (task-188). No Remote MIDI Control on/off: the original's is off by default [G]
-  (section 2), orb's layer acts whenever a source feeds it (a deliberate difference; the source
-  decides when to feed it). The layer's default channel is 1.
-- **Not mapped yet.** The Program Synth notes (step programming;
-  `docs/standard_midi_mapping.md` section 7): task-189.
+### 3.1 The port (Options > MIDI)
+
+- **One MIDI 1.0 input port, receive only**, as the original's, on Windows through WinMM
+  (`crates/orb-ui/src/midi_in.rs`; no crate: a local `extern` block for `winmm.dll`, as the
+  app's other system calls). MIDI 2.0 controllers reach it through Windows' MIDI service as
+  MIDI 1.0 ports (the user's choice of 2026-11-30: MIDI 1.0 only). The input list is
+  `midiInGetNumDevs` / `midiInGetDevCapsW`; a port is opened by its name (the first input of
+  that name, as the original matches by name at 0x40E0E5) with a callback (`CALLBACK_FUNCTION`)
+  that puts each short message (`MIM_DATA`: the packed bytes, as many as the status takes,
+  and WinMM's time stamp in ms) in a queue the UI drains, and asks the UI for a frame. System
+  exclusive is not received (no buffers are given to WinMM; the original's parser skips it too,
+  section 1).
+- **The seam.** `orb_ui::midi_in::Inputs` lists and opens inputs; `SystemInputs` is WinMM's,
+  `FakeInputs` the tests': it lists names the test sets and opens ports whose bytes a `Feeder`
+  pushes as the callback does (`crates/orb-ui/tests/a11y_midi.rs`).
+- **The window** Options > MIDI... (`crates/orb-ui/src/midi_window.rs`, docs/ui_spec.md 18):
+  Port (None and the system's inputs), Channel (1..16), Remote MIDI Control (a check box),
+  Keyboard mode (Select Patterns / Program Synth, the Options menu's one setting). A change
+  applies at once and is saved.
+- **Settings** (`OpenRB-338.toml`): `midi_port` (the name; absent: None), `midi_channel` (1..16),
+  `midi_remote_control`, `keyboard_mode` (`synth` or `patterns`; the original saves its keyboard
+  mode too, `+0x214`, section 2). At the start the saved port is opened by name
+  (`App::start_midi`); one that cannot be opened is said on the status line ("MIDI input NAME
+  cannot be opened: it is not connected") and stays saved for the next start.
+- **Differences from the original's defaults** (section 2):
+  - **No port until the user chooses one** (the user's decision of 2026-11-30, a deliberate
+    difference). The original opens the first port that opens (0x40E16F..0x40E1C3) [C]. A
+    WinMM input is held by one program at a time, so opening one unasked would take a
+    controller from another program (a DAW); orb opens none until the user picks it.
+  - **Remote MIDI Control off and channel 1** by default, as the original's constructor [G]
+    (the layout shift of section 2).
+  - **The keyboard mode's default is Select Patterns**, the original's (mode 11, 0x41C272), for
+    the computer keys and MIDI, one setting as in the original, saved between starts (the
+    user's decision of 2026-11-30; upstream's default was Program Synth, task-070).
+- **A lost port** (a USB controller unplugged): WinMM does not say so; the app looks for the
+  open port's name in the list once a second (`midi_input::CHECK_EVERY`) and a port the list no
+  longer names is closed and said once, "MIDI input NAME was lost" (status line; announced in
+  screen reader mode). It is not opened again when it comes back (the user's rule of
+  2026-11-30, as for audio devices): the Port box shows "NAME (not open)" until the user
+  chooses it, or the next start opens it by name.
+
+### 3.2 Remote MIDI Control
+
+- **The layer** (upstream's task-182). `crates/orb-player/src/midi.rs`: a MIDI byte parser
+  (`Parser`: running status, real-time bytes inside messages, system exclusive skipped, stray
+  data bytes dropped) and the Standard Mapping (`StandardMapping`), which turns timed MIDI bytes
+  into timed `Action`s, each with the player's `Command` (`Action::command`) or a view change
+  (the shown bank, the focus, the selected drum instrument, the keyboard mode, a Program Synth
+  press). The port feeds it (the fork's task-261); upstream's plugin fed it its host's events
+  (the plugin and its host-event code are removed from the fork, the fork's task-231 and
+  task-241).
+- **In the app** (`crates/orb-ui/src/midi_input.rs`, `App::midi_poll`, every frame): with Remote
+  MIDI Control on, the port's bytes go through the mapping on the chosen channel, in the
+  keyboard mode, with the focus and the shown banks the panel has; the commands go through
+  `orb_ui::link::Link::send` as the panel's own, and the view changes go on the panel at once.
+  The bytes of one frame are applied at once, in order, as the original drains its ring at idle
+  time (section 1); the time stamps are not used. With Remote MIDI Control off the bytes are
+  dropped.
+- **The state.** The toggles read a `State` (the mixer's switches, the effects' on switches,
+  the sections' on switches and patterns, the transport) that the app refreshes from the
+  player's snapshot only when the snapshot has run every command sent (`Link::caught_up`), so
+  two toggles in a row work before the engine has run.
+- **The panel follows** from the snapshot (`Link::follow`), as for a mouse change.
+- **Recording.** The commands are the panel's own messages, so the engine's record hook records
+  a MIDI move in song mode with Record on, as a mouse move (tested: `a_midi_move_is_recorded_in_
+  song_mode`).
+- **Program Synth from Keyboard** (`docs/standard_midi_mapping.md` section 7): in Program Synth
+  mode the notes below 64 act on the focused section (`StandardMapping::focus`, the panel's row
+  focus; the focus notes 65..68 move it): on a 303 they press its programming buttons
+  (`Panel::press`, as the computer keys do); on the 808 and the 909 notes 12..27 toggle a step
+  of the selected instrument as a click does (the 909's next value of off, on, accent) and notes
+  28..39 select the instrument; the 909's note 40 presses the Flam button [G]. Only the note-on
+  acts; the original's held look of a 303 button between note-on and note-off is not drawn.
 - **Differences from the original**: `docs/standard_midi_mapping.md` section 10.
+
+### 3.3 Screen reader mode
+
+A control moved by MIDI is said once with its name and new value when the moves stop for
+0.3 s (`midi_input::SPEAK_AFTER`), also while the song plays (the user's rule of 2026-11-30):
+"303-1 Cutoff: 1.24 kilohertz". The controls of one burst are each said once, in the order they
+first moved, in one message (a second message would cut the first); a pattern, a bank, the row
+focus, the instrument, the transport ("Playing", "Recording on", "Bar 5") and a Program Synth
+press ("303-1 Step 3: D, accent", "808 Snare drum, step 5, on") likewise. A control that has the
+focus is left out: the screen reader says its own value change. With the mode off nothing is
+said. `docs/accessibility.md` 3.6.
+
+### 3.4 Not made yet: what needs the original read in IDA (TASK-263)
+
+The fork's task-261 asked for these too; the agent that built the port had no IDA, and the user
+chose on 2026-11-30 to merge what was built ("Merge now, rest later"). They are the fork's
+TASK-263, which waits until IDA (the idalib tools and the user's databases) is available on
+this PC, for a reading of `Rebirth.exe.i64` and `ReBirth.dll.i64`:
+- **Quick Mapping** (`PERSISTENT_QUICK_MIDI_MAP`, vtable 0x4BA634, `sub_410808`, `sub_409531`,
+  `sub_410F74`, the dialog and its Learn field `+0x532`): the 20 functions and how a value maps.
+- **Sync to MIDI Clock**: the DLL's handler `dword_4DA5D4` (called with `time * 1000` at
+  0x40901B), how the engine's tempo follows it (`sub_1001BCC0`), Start, Stop, Continue and Song
+  Position Pointer, the tempo knob while synced (`sub_4094D4`).
+- **The MIDI and Sync LEDs**: when they light and in which of their three frames (off, green,
+  red; docs/ui_spec.md 3). They stay dark.
 
 ## 4. Live play: notes that sound a device (task-183)
 

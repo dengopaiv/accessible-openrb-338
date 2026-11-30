@@ -13,7 +13,11 @@
 //! `pattern_editor_808_pos` (the same of the 808 pattern editor, task-280),
 //! `pattern_editor_909_pos` (the same of the 909 pattern editor, task-281),
 //! the keys of the audio output (`audio_driver`, `audio_device`, `audio_device_name`,
-//! `audio_sample_rate`, `audio_buffer_size`: [`AudioChoice`], Options > Audio Output, task-191)
+//! `audio_sample_rate`, `audio_buffer_size`: [`AudioChoice`], Options > Audio Output, task-191),
+//! the keys of the MIDI input (`midi_port`, `midi_channel`, `midi_remote_control`:
+//! [`MidiChoice`], Options > MIDI, the fork's task-261), `keyboard_mode` (`"patterns"`, the
+//! default, or `"synth"`: the Options menu's keyboard mode, which the original's preferences
+//! save too, the fork's task-261)
 //! and the table
 //! `preferred_mods` (an INFO name to the file name preferred among mods that share it,
 //! task-151), the fork's keys `screen_reader` (`"auto"`, `"on"` or `"off"`; absent or unknown
@@ -81,6 +85,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde::Serialize;
 
 use crate::browser::ExportFormat;
+use crate::keys::KeyMode;
 use crate::portable::FILE_NAME;
 use crate::screen_reader::ScreenReaderSetting;
 
@@ -145,6 +150,39 @@ impl AudioChoice {
             rate: r.rate,
             buffer: r.buffer,
         }
+    }
+}
+
+/// The MIDI input the user chose in Options > MIDI (the fork's task-261): the original's MIDI
+/// preferences without the ones not made yet (Quick Mapping, Sync to MIDI Clock;
+/// `docs/midi.md` section 2). Stored as `midi_port` (the input's name; absent: None),
+/// `midi_channel` (1..16) and `midi_remote_control` (a bool). A value of the wrong type or out
+/// of range is skipped.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct MidiChoice {
+    /// The input's name as the system lists it; `None`: no input (the default: orb opens no
+    /// port until the user chooses one, where the original opens the first that opens,
+    /// `docs/midi.md` section 3).
+    pub port: Option<String>,
+    /// The remote channel 0..=15 (MIDI channel 1..16; the original's default channel 1 [G]).
+    pub channel: u8,
+    /// Remote MIDI Control on (the original's default off [G], `sub_41C210` 0x41C293).
+    pub remote: bool,
+}
+
+/// The value `keyboard_mode` stores.
+fn key_mode_name(m: KeyMode) -> &'static str {
+    match m {
+        KeyMode::Synth => "synth",
+        KeyMode::Patterns => "patterns",
+    }
+}
+
+fn key_mode_from_name(s: &str) -> Option<KeyMode> {
+    match s {
+        "synth" => Some(KeyMode::Synth),
+        "patterns" => Some(KeyMode::Patterns),
+        _ => None,
     }
 }
 
@@ -236,6 +274,13 @@ pub struct Settings {
     pub pattern_editor_909_pos: Option<[i32; 2]>,
     /// The audio output (Options > Audio Output, task-191).
     pub audio: AudioChoice,
+    /// The MIDI input (Options > MIDI, the fork's task-261).
+    pub midi: MidiChoice,
+    /// The Options menu's keyboard mode, saved as the original saves it (`+0x214` of its
+    /// stored preferences, `docs/standard_midi_mapping.md` section 6; the fork's task-261).
+    /// Stored as `keyboard_mode`; the default is Select Patterns, the original's (the user's
+    /// decision of 2026-11-30).
+    pub keyboard_mode: KeyMode,
     /// Where this was read from and is written to (`None`: never persisted, as in tests).
     pub file: Option<PathBuf>,
     /// The portable folder (task-223): a folder inside it is written relative to it, and a
@@ -293,6 +338,8 @@ pub struct Values {
     pattern_editor_808_pos: Option<[i32; 2]>,
     pattern_editor_909_pos: Option<[i32; 2]>,
     audio: AudioChoice,
+    midi: MidiChoice,
+    keyboard_mode: KeyMode,
 }
 
 /// Equal when the public fields are (the save bookkeeping is not compared).
@@ -325,6 +372,8 @@ impl Default for Settings {
             pattern_editor_808_pos: None,
             pattern_editor_909_pos: None,
             audio: AudioChoice::default(),
+            midi: MidiChoice::default(),
+            keyboard_mode: KeyMode::default(),
             file: None,
             portable_root: None,
             portable: false,
@@ -427,6 +476,11 @@ struct Stored<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     audio_sample_rate: Option<u32>,
     audio_buffer_size: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    midi_port: Option<&'a str>,
+    midi_channel: u8,
+    midi_remote_control: bool,
+    keyboard_mode: &'a str,
     // a table, so last
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     preferred_mods: BTreeMap<&'a str, &'a str>,
@@ -669,6 +723,23 @@ impl Settings {
             buffer: number("audio_buffer_size", &AUDIO_BUFFERS)
                 .unwrap_or(orb_player::output::BUFFER_FRAMES),
         };
+        s.midi = MidiChoice {
+            port: text("midi_port"),
+            channel: number("midi_channel", &(1..=16))
+                .map(|c| c as u8 - 1)
+                .unwrap_or(0),
+            remote: table
+                .get("midi_remote_control")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false),
+        };
+        if let Some(m) = table
+            .get("keyboard_mode")
+            .and_then(|v| v.as_str())
+            .and_then(key_mode_from_name)
+        {
+            s.keyboard_mode = m;
+        }
         if let Some(t) = table
             .get("theme")
             .and_then(|v| v.as_str())
@@ -713,6 +784,8 @@ impl Settings {
             pattern_editor_808_pos: self.pattern_editor_808_pos,
             pattern_editor_909_pos: self.pattern_editor_909_pos,
             audio: self.audio.clone(),
+            midi: self.midi.clone(),
+            keyboard_mode: self.keyboard_mode,
         }
     }
 
@@ -781,6 +854,12 @@ impl Settings {
         }
         if set("audio") || v.audio != b.audio {
             m.audio = v.audio;
+        }
+        if set("midi") || v.midi != b.midi {
+            m.midi = v.midi;
+        }
+        if set("keyboard_mode") || v.keyboard_mode != b.keyboard_mode {
+            m.keyboard_mode = v.keyboard_mode;
         }
         if self.noted.is_empty() && v.recent != b.recent {
             // The list was assigned as a whole.
@@ -862,6 +941,20 @@ impl Settings {
     pub fn set_audio(&mut self, audio: AudioChoice) {
         self.audio = audio;
         self.dirty.insert("audio".into());
+    }
+
+    /// Sets the MIDI input choice (`midi_*`, the fork's task-261); the next save writes it
+    /// whatever the file holds.
+    pub fn set_midi(&mut self, midi: MidiChoice) {
+        self.midi = midi;
+        self.dirty.insert("midi".into());
+    }
+
+    /// Sets the keyboard mode (`keyboard_mode`, the fork's task-261); the next save writes it
+    /// whatever the file holds.
+    pub fn set_keyboard_mode(&mut self, mode: KeyMode) {
+        self.keyboard_mode = mode;
+        self.dirty.insert("keyboard_mode".into());
     }
 
     /// Sets the 303-1 pattern editor window's place (`pattern_editor_303_1_pos`, task-290); the
@@ -963,6 +1056,10 @@ impl Settings {
             audio_device_name: m.audio.device_name.as_deref(),
             audio_sample_rate: m.audio.rate,
             audio_buffer_size: m.audio.buffer,
+            midi_port: m.midi.port.as_deref(),
+            midi_channel: m.midi.channel.min(15) + 1,
+            midi_remote_control: m.midi.remote,
+            keyboard_mode: key_mode_name(m.keyboard_mode),
             preferred_mods: m
                 .preferred_mods
                 .iter()
@@ -993,6 +1090,8 @@ impl Settings {
         self.pattern_editor_808_pos = m.pattern_editor_808_pos;
         self.pattern_editor_909_pos = m.pattern_editor_909_pos;
         self.audio = m.audio.clone();
+        self.midi = m.midi.clone();
+        self.keyboard_mode = m.keyboard_mode;
         *self.base = m;
         self.noted.clear();
         self.dirty.clear();

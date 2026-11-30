@@ -28,6 +28,9 @@ fn ctl(kind: &str, id: &str) -> Ctl {
 fn app(screen_reader: bool) -> AppTree {
     let mut h = AppTree::new();
     h.app.menu = false;
+    // these tests start in Program Synth (the default before the fork's task-261 made it
+    // Select Patterns, the original's)
+    h.app.key_mode = orb_ui::keys::KeyMode::Synth;
     h.app.settings.screen_reader = if screen_reader {
         ScreenReaderSetting::On
     } else {

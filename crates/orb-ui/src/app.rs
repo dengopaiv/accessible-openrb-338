@@ -86,6 +86,8 @@ pub(crate) enum Win {
     Chooser,
     /// Options > Audio Output (task-234).
     Audio,
+    /// Options > MIDI (the fork's task-261).
+    Midi,
     /// The 303-1 (0) or 303-2 (1) Pattern Editor (task-235).
     Editor303(usize),
     /// The 808 or 909 Pattern Editor (task-236).
@@ -93,13 +95,14 @@ pub(crate) enum Win {
 }
 
 impl Win {
-    pub(crate) const ALL: [Win; 10] = [
+    pub(crate) const ALL: [Win; 11] = [
         Win::KeyHelp,
         Win::Info,
         Win::About,
         Win::ModInfo,
         Win::Chooser,
         Win::Audio,
+        Win::Midi,
         Win::Editor303(0),
         Win::Editor303(1),
         Win::EditorDrum(crate::drum_editor::Machine::Tr808),
@@ -293,6 +296,12 @@ pub struct App {
     pub(crate) audio_open: bool,
     pub(crate) audio_serial: u32,
     pub(crate) audio_ui: crate::audio_window::AudioUi,
+    /// The MIDI input port and Remote MIDI Control (the fork's task-261, `midi_input`), and the
+    /// Options > MIDI window: open, the number of its opens (its id), what it knows.
+    pub(crate) midi: crate::midi_input::MidiIn,
+    pub(crate) midi_open: bool,
+    pub(crate) midi_serial: u32,
+    pub(crate) midi_ui: crate::midi_window::MidiUi,
     /// The same for the Help > Keyboard Shortcuts window (`App::key_help_ui`).
     pub(crate) key_help_open: bool,
     pub(crate) key_help_serial: u32,
@@ -442,6 +451,10 @@ impl App {
             audio_open: false,
             audio_serial: 0,
             audio_ui: Default::default(),
+            midi: Default::default(),
+            midi_open: false,
+            midi_serial: 0,
+            midi_ui: Default::default(),
             key_help_open: false,
             key_help_serial: 0,
             to_front: Vec::new(),
@@ -488,6 +501,7 @@ impl App {
         self.screen_reader_probe = crate::screen_reader::system_reports_screen_reader;
         self.system_screen_reader = (self.screen_reader_probe)();
         self.picker = crate::system_dialog::system_picker();
+        self.set_midi_inputs(std::sync::Arc::new(crate::midi_in::SystemInputs));
     }
 
     /// Whether screen reader mode is on: the setting is `on`, or `auto` and the system reported
@@ -1296,6 +1310,9 @@ impl App {
             self.set_status(n);
         }
         self.check_audio(ui.ctx());
+        // the MIDI input's bytes, before the frame's link sync sends what they did (task-261)
+        let now = ui.input(|i| i.time);
+        self.midi_poll(&ui.ctx().clone(), now);
         // The theme is always dark (task-127): the colors of the windows assume it. Set on
         // every frame, so a system theme that changes at run time cannot switch it back.
         if ui.ctx().options(|o| o.theme_preference) != egui::ThemePreference::Dark {
@@ -1484,6 +1501,7 @@ impl App {
         self.about_ui(&ctx);
         self.key_help_ui(&ctx);
         self.audio_ui(&ctx);
+        self.midi_ui(&ctx);
         self.mod_info_ui(&ctx);
         self.chooser_ui(&ctx);
         self.raise_windows(&ctx);
@@ -1560,13 +1578,17 @@ impl App {
         }
     }
 
-    /// The Options menu's keyboard mode (Ctrl/Cmd+F / +G and the menu), announced (task-189).
+    /// The Options menu's keyboard mode (Ctrl/Cmd+F / +G, the menu and Options > MIDI),
+    /// announced (task-189) and saved (the fork's task-261, as the original's preferences).
     pub fn set_key_mode(&mut self, m: KeyMode) {
         self.key_mode = m;
-        self.announce(match m {
-            KeyMode::Synth => "Program synth from keyboard",
-            KeyMode::Patterns => "Select patterns from keyboard",
-        });
+        if self.settings.keyboard_mode != m {
+            self.settings.set_keyboard_mode(m);
+            if let Err(e) = self.settings.save() {
+                self.fail(e);
+            }
+        }
+        self.announce(crate::midi_input::key_mode_text(m));
     }
 
     /// Screen reader mode: gives egui's focus to the panel's control `to` (Tab, F6) and the row
@@ -1746,6 +1768,7 @@ impl App {
             Win::ModInfo => self.mod_info_open,
             Win::Chooser => self.chooser.is_some(),
             Win::Audio => self.audio_open,
+            Win::Midi => self.midi_open,
             Win::Editor303(k) => self.editors[k.min(1)].open,
             Win::EditorDrum(m) => self.drum_editors[m.index()].open,
         }

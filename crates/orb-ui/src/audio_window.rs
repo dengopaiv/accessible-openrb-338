@@ -239,20 +239,21 @@ fn consume_exact(i: &mut egui::InputState, mods: Modifiers, key: Key) -> bool {
 }
 
 /// What one of the window's lists offers: the text shown on its box, its entries and the one
-/// chosen now (`None`: the choice is not among the entries).
-struct ComboSpec<'a> {
-    salt: &'a str,
-    name: &'a str,
-    text: String,
-    labels: Vec<String>,
-    selected: Option<usize>,
+/// chosen now (`None`: the choice is not among the entries). Options > MIDI's lists are the same
+/// (the fork's task-261).
+pub(crate) struct ComboSpec<'a> {
+    pub(crate) salt: &'a str,
+    pub(crate) name: &'a str,
+    pub(crate) text: String,
+    pub(crate) labels: Vec<String>,
+    pub(crate) selected: Option<usize>,
 }
 
 /// What [`audio_combo`] found: the choice made by a click or a key, and whether a key opened
 /// the list (a click is the response's, as upstream's window reads it).
-struct ComboOut {
-    chosen: Option<AudioChoice>,
-    opened: bool,
+pub(crate) struct ComboOut<T> {
+    pub(crate) chosen: Option<T>,
+    pub(crate) opened: bool,
 }
 
 /// Screen reader mode, where the highlight of the open list is: the list's open box, the
@@ -273,14 +274,15 @@ pub struct ListNav {
 /// previous and next entry, Home and End the first and last, at once and without wrapping;
 /// in the open list Up, Down, Home and End move the highlight, Enter, Space or Alt+Up choose it,
 /// and Escape closes the list and keeps the choice; the focus is on the box afterwards. Without the
-/// mode this is egui's `ComboBox` and its list with the clicks alone.
-fn audio_combo(
+/// mode this is egui's `ComboBox` and its list with the clicks alone. `T` is what an entry
+/// chooses (an [`AudioChoice`] here, Options > MIDI's own choices there).
+pub(crate) fn audio_combo<T>(
     ui: &mut egui::Ui,
     sr: bool,
     nav: &mut ListNav,
     spec: &ComboSpec,
-    resolve: &dyn Fn(usize) -> Option<AudioChoice>,
-) -> ComboOut {
+    resolve: &dyn Fn(usize) -> Option<T>,
+) -> ComboOut<T> {
     let ctx = ui.ctx().clone();
     let id = ui.make_persistent_id(egui::IdSalt::new(spec.salt));
     let last = spec.labels.len().saturating_sub(1);
@@ -565,6 +567,8 @@ impl App {
     ) {
         self.audio = controller;
         self.settings = settings;
+        // the keyboard mode saved (the fork's task-261)
+        self.key_mode = self.settings.keyboard_mode;
         self.audio_follow_controller();
     }
 

@@ -328,9 +328,9 @@ fn an_item_that_opens_no_window_gives_the_focus_back() {
         h.key(Key::ArrowRight);
     }
     open_with_down(&mut h);
-    // past Vintage, Startup Sound, upstream's Audio Output... (task-233), Screen Reader Mode and
-    // Speak Raw Values
-    for _ in 0..5 {
+    // past Vintage, Startup Sound, upstream's Audio Output... (task-233), MIDI... (the fork's
+    // task-261), Screen Reader Mode and Speak Raw Values
+    for _ in 0..6 {
         h.key(Key::ArrowDown);
     }
     println!("on: {:?}", focus(&h));

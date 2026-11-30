@@ -171,6 +171,8 @@ fn numpad_enter_plays_with_a_303_section_focused_in_screen_reader_mode() {
     let mut b = app(true);
     for h in [&mut a, &mut b] {
         h.app.panel.set_switch("transport.mode", 0);
+        // Program Synth (the default before the fork's task-261 made it Select Patterns)
+        h.app.key_mode = orb_ui::keys::KeyMode::Synth;
         focus(h, orb_ui::a11y::hit_id_of("knob", "tb303_2.cutoff"));
         take(h);
     }

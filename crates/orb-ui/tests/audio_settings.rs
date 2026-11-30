@@ -77,3 +77,52 @@ fn a_bad_audio_value_is_skipped_and_the_others_kept() {
     assert_eq!(s.audio.buffer, 2048);
     assert_eq!(s.audio.device_name.as_deref(), Some("X"));
 }
+
+/// The MIDI input's choice and the keyboard mode (the fork's task-261): `midi_port`,
+/// `midi_channel` (1..16), `midi_remote_control`, `keyboard_mode`; the defaults, a round trip,
+/// the values skipped when wrong, and another instance's choice surviving a save.
+#[test]
+fn the_midi_choice_and_the_keyboard_mode_round_trip_through_toml() {
+    use orb_ui::keys::KeyMode;
+    use orb_ui::settings::MidiChoice;
+    let d = tempfile::tempdir().unwrap();
+    let file = d.path().join("OpenRB-338.toml");
+    let mut s = Settings::load_from(&file);
+    assert_eq!(s.midi, MidiChoice::default());
+    assert_eq!(s.keyboard_mode, KeyMode::Patterns);
+    s.save().unwrap();
+    let t: toml::Table = fs::read_to_string(&file).unwrap().parse().unwrap();
+    assert!(!t.contains_key("midi_port"));
+    assert_eq!(t["midi_channel"].as_integer(), Some(1));
+    assert_eq!(t["midi_remote_control"].as_bool(), Some(false));
+    assert_eq!(t["keyboard_mode"].as_str(), Some("patterns"));
+    let chosen = MidiChoice {
+        port: Some("USB MIDI \"Keys\"".into()),
+        channel: 15,
+        remote: true,
+    };
+    s.set_midi(chosen.clone());
+    s.set_keyboard_mode(KeyMode::Synth);
+    s.save().unwrap();
+    let t: toml::Table = fs::read_to_string(&file).unwrap().parse().unwrap();
+    assert_eq!(t["midi_channel"].as_integer(), Some(16));
+    let r = Settings::load_from(&file);
+    assert_eq!(
+        (r.midi.clone(), r.keyboard_mode),
+        (chosen.clone(), KeyMode::Synth)
+    );
+    // another instance's save of an unrelated key keeps them
+    let mut other = Settings::load_from(&file);
+    other.set_startup_sound(false);
+    other.save().unwrap();
+    assert_eq!(Settings::load_from(&file).midi, chosen);
+    // wrong values are skipped
+    fs::write(
+        &file,
+        "midi_port = \"\"\nmidi_channel = 17\nmidi_remote_control = 1\nkeyboard_mode = \"x\"\n",
+    )
+    .unwrap();
+    let s = Settings::load_from(&file);
+    assert_eq!(s.midi, MidiChoice::default());
+    assert_eq!(s.keyboard_mode, KeyMode::Patterns);
+}

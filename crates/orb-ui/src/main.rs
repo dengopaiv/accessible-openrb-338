@@ -441,6 +441,8 @@ fn main() -> ExitCode {
             app.enable_logo_anim();
             // the real screen reader check and the system's file dialogs (task-194)
             app.use_system_services();
+            // the saved MIDI input, opened by its name (the fork's task-261)
+            app.start_midi();
             if let Some(n) = start_notes.pop() {
                 // announced in screen reader mode, as every status line of the fork
                 app.set_status(n);

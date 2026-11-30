@@ -358,7 +358,8 @@ Behavior (all [C], `sub_42A058` and its callees, ticks: 768 per bar):
   x 458..591, y 1..48 in transport coordinates, i.e. panel x 474..607 (the table row: x 458,
   w 134, h 48).
 - The Sync and MIDI LEDs (three frames: off, green, red) belong to MIDI, in scope since m-7
-  (`docs/midi.md`); until task-184 (sync) and task-188 (the MIDI LED) light them, draw them dark.
+  (`docs/midi.md`); until they are read in the original (upstream's task-184 and task-188; in
+  the fork TASK-263, which waits for IDA, `docs/midi.md` 3.4) they are drawn dark.
 
 ![transport in song mode](ui_spec/transport_song_mode.png)
 
@@ -870,7 +871,9 @@ report it, or a scancode egui does not know) falls back to its logical key, whic
 the layout. Auto-repeat events and keys with Ctrl/Cmd are ignored; a key press acts like a mouse
 down on its button (`App::keyboard`), the button shows pressed while the key is down, and a held
 tempo, bar, rewind or fast forward key repeats on the mouse's schedule. The panel takes no key
-while a browser is open. Ctrl+F / Ctrl+G (Cmd on macOS) set `App::key_mode` (default Program Synth).
+while a browser is open. Ctrl+F / Ctrl+G (Cmd on macOS) set `App::key_mode`: default Select
+Patterns, the original's, and saved between starts (the user's decision of 2026-11-30, the
+fork's task-261; upstream started in Program Synth). It is one setting for the keys and MIDI.
 
 **The numpad (task-225, the user's decision of 2026-11-10; Windows).** egui 0.37 cannot tell numpad
 keys from the keys they share a name with (egui-winit's `key_from_key_code`: `Numpad0..9` =
@@ -904,7 +907,7 @@ false); the original keeps these on separate codes:
   keyboard tempo down has no key in Program Synth mode; numpad `-` is tempo down.
 - `=` with Shift (`+` on a US keyboard) is tempo up, not the Note/Pause/AC alias.
 
-**Where OpenRB-338 differs from the original here.** In Program Synth mode (the default) the main-row
+**Where OpenRB-338 differs from the original here.** In Program Synth mode the main-row
 digits `0 1 2 4 5 7 8` act as transport keys, Enter as Play outside a 303 and `/` as loop,
 whereas the original's main-row digits do nothing in that mode; the pattern keys work only in
 Select Patterns mode. The main keyboard keeps this so that nothing learned moves; the numpad,
@@ -1492,7 +1495,8 @@ the window, `App::menu`; the headless panel tests run without it) and the comman
 | Options | Pitch Keys Make Notes (shown in screen reader mode only) | `Settings::pitch_keys_make_notes` (false by default; the bool `pitch_keys_make_notes` of `OpenRB-338.toml`), saved at once (task-211): on, a 303's pitch key on a rest also makes it a note; section 20.5 |
 | Options | Step Editor Follows Playback (shown in screen reader mode only) | `Settings::step_editor_follows` (false by default; the bool `step_editor_follows` of `OpenRB-338.toml`), saved at once (task-190, decision task-209): on, a 303's step editor and a drum grid (task-191) move to the pattern playback selects, silently, at the next input; off, they stay on the pattern the user chose; sections 20.5 and 20.6 |
 | Options | Audio Output... | the window of Audio Output (below, task-191) |
-| Options | Program Synth (Ctrl+F, Cmd+F on macOS), Select Patterns (Ctrl+G, Cmd+G) | `App::key_mode` (section 10, task-070) |
+| Options | MIDI... | the window of the MIDI input (below, the fork's task-261) |
+| Options | Program Synth (Ctrl+F, Cmd+F on macOS), Select Patterns (Ctrl+G, Cmd+G) | `App::key_mode` (section 10, task-070); Select Patterns by default and saved as `keyboard_mode` (the fork's task-261) |
 | Help | Keyboard Shortcuts... | a centered, closable, scrollable window (Escape closes it) that lists every key orb-ui handles by group (menu shortcuts with Cmd on macOS, the global keys, mode-dependent transport keys, Program Synth with a 303 or a drum machine focused, Select Patterns, windows and the browser); it names the current keyboard mode and marks its groups (task-105; below) |
 | Help | About OpenRB-338... | a centered, closable window (Escape closes it) with the app icon (the `app_icon` part), the wordmark (the `logo` part, at 2x), `Version YYYY.MMDD.HHMM (<[dev-]hash[-dirty]>)` with an icon-only copy button (task-279) and the links https://pingw33n.github.io/OpenRB-338/, `Song collection:` https://github.com/pingw33n/rb-songs and `Mod collection:` https://github.com/pingw33n/rb-mods (task-102, task-138, laid out in task-115; since task-179 the wordmark sits on a gray plate, section 19; below) |
 
@@ -1578,6 +1582,31 @@ shortcuts and are not changed. Test: `tests/menu.rs`
     that is missing at the start opens System default, with a status-line note and the saved
     choice kept for the next start; the app without any working output runs silent and tries
     the system default again every two seconds.
+
+- **Options > MIDI (the fork's task-261).** `crates/orb-ui/src/midi_window.rs`, over
+  `orb_ui::midi_in` (WinMM) and `crates/orb-ui/src/midi_input.rs`; `docs/midi.md` section 3.
+  A centered, closable window (Escape closes it) with:
+  - **Port:** "None" first, then the system's MIDI inputs by name, read when the window opens
+    and when the list opens. A saved port that is not connected shows "NAME (not connected)",
+    one that is connected but not open (lost, or refused) "NAME (not open)", and neither is
+    selected, so choosing it opens it again. A port that cannot be opened is named on the
+    status line ("MIDI input NAME cannot be opened: it is in use by another program") and the
+    choice keeps None.
+  - **Channel:** 1 to 16, the remote channel of the Standard Mapping.
+  - **Remote MIDI Control:** a check box, off by default; off, the port's bytes are dropped.
+  - **Keyboard mode:** Select Patterns / Program Synth, the Options menu's one setting (Ctrl+F,
+    Ctrl+G), saved as `keyboard_mode`; Select Patterns by default.
+  - **No port is opened until the user chooses one** (the user's decision of 2026-11-30;
+    the original opens the first that opens).
+  - A dim line says that Quick Mapping and Sync to MIDI Clock are not available yet (TASK-263
+    adds the Mapping box and the Sync to MIDI Clock check box).
+  - A change applies at once and is saved (`MidiChoice`: `midi_port`, `midi_channel`,
+    `midi_remote_control`); the saved port is opened by name at the start.
+  - **Screen reader mode:** the lists are Options > Audio Output's (`audio_combo`, the same
+    keys and hint, one announcement per change, "Port: NAME", "Channel: 2"; the keyboard mode
+    says "Select patterns from keyboard" as the menu does); Remote MIDI Control is a check box
+    whose state the screen reader says. Help > Keyboard Shortcuts has a line "In Options >
+    MIDI". With the mode off the window is egui's and says nothing.
   - `orb play` is unchanged: System default, 2048 frames, no options.
 
 - **The Edit menu** (orb's own commands). Cut, Copy, Paste, Duplicate and Clear Pattern act
@@ -2649,7 +2678,8 @@ edit step display stays the label "Edit step 5" of section 20.
   to another pattern, that is said before them: "303-1, pattern A4, 16 steps, shuffle
   off. Step editor on pattern A1: 1 rest, ...".
 
-**Programming a 303 pattern with a screen reader** (Program Synth mode, Ctrl+F, the default):
+**Programming a 303 pattern with a screen reader** (Program Synth mode, Ctrl+F; the default is
+Select Patterns since the fork's task-261):
 
 1. F6 to "303-1" (or 2): the row focus goes to that 303. Choose the pattern on the
    section's first control, the pattern selector (Up and Down).

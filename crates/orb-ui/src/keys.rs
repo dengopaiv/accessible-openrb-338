@@ -12,13 +12,16 @@
 
 use egui::Key;
 
-/// The Options menu's keyboard mode (docs/ui_spec.md section 10): one setting, two values.
+/// The Options menu's keyboard mode (docs/ui_spec.md section 10): one setting, two values, for
+/// the computer keys and MIDI. The default is Select Patterns, the original's (mode 11,
+/// `sub_41C210` 0x41C272; the user's decision of 2026-11-30, the fork's task-261: upstream's
+/// default was Program Synth).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum KeyMode {
     /// "Program Synth from Keyboard" (Ctrl/Cmd+F): the focused row's synth and tap keys.
-    #[default]
     Synth,
     /// "Select Patterns from Keyboard" (Ctrl/Cmd+G): the four rows' pattern buttons.
+    #[default]
     Patterns,
 }
 
