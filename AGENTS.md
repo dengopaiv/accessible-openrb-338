@@ -35,12 +35,16 @@ rebasing on upstream stays simple.
   `docs/accessibility.md` says what screen reader mode does, part by part, each marked as heard
   with NVDA, tested only, to do or not built, with the measurements, egui's accessibility API,
   how to measure, and the history (the state before the work, the options weighed).
-  `docs/accessibility_plan.md` is the plan of milestone m-7: what is done (the decisions and
-  the work, round by round), what is to do (the user's checks by ear, the choices waiting for
-  the user, the open tasks, the known gaps), and the NVDA checklist. A task that adds or
-  changes screen reader behavior updates both. With screen reader mode off, the app must
-  behave exactly as upstream, except where the user decided otherwise (listed in
-  docs/accessibility_plan.md, part 4, "Ground rules").
+  The plan of milestone m-7 is in three documents (split on 2026-11-30, the user's wish):
+  `docs/accessibility_todo.md`, what is to do (the user's checks by ear with their steps, the
+  choices waiting for the user, the known gaps, the open tasks; the user works from it);
+  `docs/accessibility_done.md`, what is done (the decisions, the work round by round, the
+  measurements, the faults heard and fixed, the checklist items heard); and
+  `docs/accessibility_plan.md`, the milestone, the ground rules and the plan's ids. A task that
+  adds or changes screen reader behavior updates accessibility.md, its row in the done file
+  and its check in the to-do file. With screen reader mode off, the app must behave exactly as
+  upstream, except where the user decided otherwise (listed in docs/accessibility_plan.md,
+  "Ground rules").
 - **The third-party collections.** Upstream's public mod and song collections
   (github.com/pingw33n/rb-mods, github.com/pingw33n/rb-songs) are cloned next to this checkout,
   never into it (the user's decision, 2026-11-05: 1.1 GB of third-party files with no stated
@@ -114,8 +118,8 @@ rebasing on upstream stays simple.
 - `docs/initial_investigation.md` is the engine survey; its [C] items are confirmed and its [G] items are guessed.
 - `docs/RBS42.txt` is the file format.
 - Later tasks add `test_machine.md`, `song_load.md`, `export_state.md` and `rbm.md`.
-- `docs/accessibility.md` and `docs/accessibility_plan.md` are the fork's screen reader work
-  (section "This fork").
+- `docs/accessibility.md`, `docs/accessibility_todo.md`, `docs/accessibility_done.md` and
+  `docs/accessibility_plan.md` are the fork's screen reader work (section "This fork").
 - `docs/beats.md` is the beat cookbook, how to write a song with `tools/rbs.py` and hear it
   (by gaolivaresm, upstream PR #6); `examples/` holds the song it builds on.
 - `docs/original_bugs.md` lists the defects of the original (what, addresses, trigger, effect, corpus songs, orb's model, [C]/[G]). A newly found defect of the original goes into `docs/original_bugs.md` as well as its home document.

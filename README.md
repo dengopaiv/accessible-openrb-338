@@ -64,19 +64,20 @@ This repository, accessible-openrb-338, is a fork of
 [OpenRB-338](https://github.com/pingw33n/openrb-338) whose aim is to make OpenRB-338 usable
 with a screen reader, NVDA on Windows first.
 
-**Where it stands (2026-11-29): built, mostly heard with NVDA.** Screen reader mode is
+**Where it stands (2026-11-30): built, mostly heard with NVDA.** Screen reader mode is
 implemented and tested through the accessibility tree (every control has a name, a role and a
 value; every Tab stop is named, also in the real window, measured again on 2026-11-29). A blind
 user went through the checklist with NVDA on Windows on 2026-11-07 and found it working. A
 second pass on 2026-11-28 heard the pattern editor windows, the classic look and most of the
-follow-ups working. The faults it found are all fixed: Left and Right in the menus and File >
-New chosen from the menu with unsaved changes (both heard working since), and Options > Audio
-Output's lists, menu items that are off (Export and Initialize Song in pattern mode could not
-be reached with the arrows), and ASIO's System default (which picked a driver that could not
-open), which wait to be heard. Also to be heard: the Initialize Song question, the Export format
-kept, and Audio Output after a lost device (the plan's Part 2.1). The Ctrl shortcuts that no
-longer run with Shift or Alt added were heard working on 2026-11-29. Other screen readers and systems are less tested; the fork
-is built for Windows only. With the mode off, OpenRB-338 behaves as upstream, with these
+follow-ups working. The faults it found are all fixed. Left and Right in the menus, File > New
+chosen from the menu with unsaved changes, and menu items that are off (Export and Initialize
+Song in pattern mode could not be reached with the arrows) were heard working since, and so
+were the Ctrl shortcuts that no longer run with Shift or Alt added. Options > Audio Output's
+lists and ASIO's System default (which picked a driver that could not open) wait to be heard,
+with the Initialize Song question, the Export format kept, Audio Output after a lost device, and
+the row focus now spoken (the list of what is to do is
+[docs/accessibility_todo.md](docs/accessibility_todo.md)). Other screen readers and systems are
+less tested; the fork is built for Windows only. With the mode off, OpenRB-338 behaves as upstream, with these
 exceptions in both modes: the panel's keys wait while a menu is in use, the numpad keeps the
 original's keys, on Windows the program prefers DirectX 12 for its graphics and writes a run
 log of each start (both so it starts on more PCs; a start that fails is described in
@@ -183,9 +184,10 @@ your place and says nothing. The classic panel's round 808 instrument knob is sk
 Down on the drum grid choose the instrument.
 
 **Known limits.**
-- It has been checked by ear with NVDA on Windows by the person it is made for (2026-11-07,
-  the checklist in [docs/accessibility_plan.md](docs/accessibility_plan.md)). What was built
-  later waits for the next pass; outside what the checklist covers, expect rough places.
+- It has been checked by ear with NVDA on Windows by the person it is made for (from
+  2026-11-07 on; the items heard are in [docs/accessibility_done.md](docs/accessibility_done.md),
+  those waiting in [docs/accessibility_todo.md](docs/accessibility_todo.md)). Outside what the
+  checklist covers, expect rough places.
 - Detection of a running screen reader in Automatic is Windows only. Narrator, JAWS,
   VoiceOver and Orca are not tested, and neither is braille.
 - The drum grids are not a real table to the screen reader: each cell carries its
@@ -195,9 +197,13 @@ Down on the drum grid choose the instrument.
 - [docs/accessibility.md](docs/accessibility.md): what screen reader mode does, part by part,
   each marked as heard with NVDA, tested only, to do or not built; the history; and notes for
   developers.
-- [docs/accessibility_plan.md](docs/accessibility_plan.md): the plan: what is done, what is
-  still to do (the checks by ear, the choices to confirm, the open tasks), and the NVDA
-  checklist.
+- [docs/accessibility_todo.md](docs/accessibility_todo.md): what is still to do: the checks
+  by ear with their steps, the choices to confirm, the known gaps, the open tasks.
+- [docs/accessibility_done.md](docs/accessibility_done.md): what is done: the decisions, the
+  work round by round, the measurements, the faults heard and fixed, and the checklist items
+  heard working.
+- [docs/accessibility_plan.md](docs/accessibility_plan.md): the milestone, the ground rules of
+  the work, and the plan's ids.
 
 ## Quick start
 

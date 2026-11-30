@@ -1,21 +1,22 @@
 # Screen reader accessibility: what the program does
 
 This document describes what OpenRB-338's screen reader mode does, part by part, as of
-2026-11-29, and marks each part by its state:
+2026-11-30, and marks each part by its state:
 
 - **Does, heard (N):** built, covered by tests, and heard working with NVDA by the user
-  (checklist item N of [accessibility_plan.md](accessibility_plan.md), Part 3; the passes of
-  2026-11-07 and 2026-11-28).
+  (checklist item N, with its steps in [accessibility_done.md](accessibility_done.md),
+  section 5).
 - **Does, not yet heard (N):** built and covered by tests; the by-ear check, item N, waits for
-  the user (the plan's Part 2.1).
+  the user ([accessibility_todo.md](accessibility_todo.md), section 1).
 - **Does, measured:** built and checked through the real window's UI Automation tree
   (`tools/uia_tree.ps1`, section 6.3), with nothing new to hear.
 - **Fault heard (N): TASK-NNN:** built, but the user heard it go wrong; the bug task fixes
   it. A fault found outside the checklist's items has no N.
 - **Will do (TASK-NNN):** an open task in the backlog.
-- **Not built:** no task yet (the plan's Part 2.4 lists them for the user to decide).
+- **Not built:** no task yet (accessibility_todo.md, section 3, lists them for the user to
+  decide), or not wanted (macOS and Linux).
 - **Not tried** or **Not checked:** it may work, since it reads the same tree, but no one has
-  tried it (other screen readers, braille; the plan's Part 2.4).
+  tried it (other screen readers, braille; accessibility_todo.md, section 3).
 
 The first target is NVDA on Windows (the user's choice). AccessKit, the layer the mode is built
 on, also serves Narrator and JAWS through UI Automation, VoiceOver on macOS and Orca on Linux,
@@ -25,8 +26,9 @@ but only NVDA on Windows is tested, and the fork is built for Windows only (the 
 Where else to read:
 - The behavior in detail, with the names and the code, is in docs/ui_spec.md section 20.
 - The guide for users is the README's "Using OpenRB-338 with a screen reader".
-- What is done and what is to do, task by task, is the plan,
-  [accessibility_plan.md](accessibility_plan.md).
+- What is done, task by task, is [accessibility_done.md](accessibility_done.md); what is to
+  do, with the checks to hear and their steps, is [accessibility_todo.md](accessibility_todo.md);
+  the milestone and its ground rules are [accessibility_plan.md](accessibility_plan.md).
 - The program's measured state before the work, why the panel was silent, and the options
   weighed are in section 7, the history.
 
@@ -74,7 +76,7 @@ The same count under the OpenGL renderer (section 3.10) is identical, line for l
 | Screen reader mode, Automatic on Windows | Does, heard (1, 19) | 3.1 |
 | Automatic on macOS and Linux | Not built (TASK-199 archived: Windows only) | 3.1 |
 | Nine sections, F6 and Tab | Does, heard (2, 3) | 3.2 |
-| The row focus spoken | Does, tested only (TASK-259; item 43) | 3.2 |
+| The row focus spoken | Does, not yet heard (43) | 3.2 |
 | Knobs and faders in physical units | Does, heard (7) | 3.3 |
 | An arrow key always changes what is heard | Does, heard (27) | 3.3 |
 | Spin buttons and pattern selectors | Does, heard (4, 7) | 3.3 |
@@ -97,7 +99,7 @@ The same count under the OpenGL renderer (section 3.10) is identical, line for l
 | Dialogs, the error box, the unsaved-changes prompt | Does, heard (15, 16, 22) | 3.6 |
 | The Initialize Song question | Does, not yet heard (29) | 3.6 |
 | Options > Audio Output | Does, not yet heard (31, 35, 37) | 3.6 |
-| Audio Output on ASIO's System default | Built (TASK-251), not yet heard (40) | 3.6 |
+| Audio Output on ASIO's System default | Does, not yet heard (40) | 3.6 |
 | The 303 Pattern Editor windows | Does, heard (33) | 3.7 |
 | The 808 and 909 Pattern Editor windows | Does, heard (34) | 3.7 |
 | The classic look | Does, heard (32) | 3.8 |
@@ -177,7 +179,7 @@ synth and drum keys go to it (docs/ui_spec.md 20.2 and section 10).
 **Does, heard (30).** The names say 808, 909, 303-1 and 303-2, as upstream's visible
 text does (TASK-239). They were TR-808, TR-909 and Bass Line 1 and 2.
 
-**Does, tested only (TASK-259, item 43).** The row focus is spoken, as the user chose on
+**Does, not yet heard (43).** The row focus is spoken (TASK-259), as the user chose on
 2026-11-30 ("Announce focus."). Ctrl+Up and Ctrl+Down announce the row that has it, once per
 press, by the names of the sections: "Row focus: 909". A press is always said, also while the
 song plays, because it answers a key. Entering a machine's section that moves the row focus
@@ -363,8 +365,8 @@ has not been read.
   working on 2026-11-28; Initialize Song could not be found then (TASK-250, below) and was heard
   working in song mode on 2026-11-30.
 - **Menu items that are off. Does, heard (39) on 2026-11-30; the fault heard in items 26, 29
-  and 38 is fixed by TASK-250, the user's choice of Windows' way.** In a Windows menu an item that is
-  grayed out is still reached by Up and Down and read as "unavailable". egui skips a disabled
+  and 38 is fixed by TASK-250, the user's choice of Windows' way.** In a Windows menu an item
+  that is grayed out is still reached by Up and Down and read as "unavailable". egui skips a disabled
   widget, so File > Export Loop as Audio File and Edit > Initialize Song from Pattern Mode,
   off in pattern mode, were never reached and the user could not find them (2026-11-28, items
   26, 29 and 38). In screen reader mode (TASK-250) every item that is off (Info, Export,
@@ -399,19 +401,20 @@ has not been read.
   - after the program falls back from a device that is gone, the window shows the device in
     use, not the lost one, and that is never saved over the user's choice (TASK-234,
     TASK-245);
-  - **Fault heard (31): TASK-251.** ASIO has no default device, so Device at System default
+  - **ASIO's System default. Does, not yet heard (40); the fault heard in item 31 is fixed by
+    TASK-251.** ASIO has no default device, so Device at System default
     on ASIO opens the first driver cpal lists. The user heard "Audio output: the output
     stream: sample clock or rate cannot be determined or is not present; using the System
     default with the default settings" (ASIO's own "no clock" error), after which the program
     played on WASAPI. The first reading of the cause (the MiniFuse ASIO Driver, installed
     first, with no device connected) was wrong: the by-hand check of TASK-251 on that PC found
     that cpal lists only "ReaRoute ASIO (x64)", which refuses while REAPER is not running.
-    MiniFuse and Realtek ASIO are not listed by cpal there; the cause is not yet known (likely
-    cpal's `Devices::next` skipping a driver that fails to load or to report channels or a
-    buffer range). For Realtek ASIO TASK-252 found the cause: the driver answers no sample
-    rate, and cpal drops it; the user left it as it is on 2026-11-30 (TASK-253: WASAPI, or an
-    ASIO driver that answers). Built (TASK-251), waiting for item 40: System default on ASIO opens the
-    first listed driver that opens; one that refuses is skipped (one driver is loaded at a
+    MiniFuse and Realtek ASIO are not listed by cpal there. For Realtek ASIO TASK-252 found
+    why: the driver answers no sample rate, and cpal drops it; the user left it as it is on
+    2026-11-30 (TASK-253: WASAPI, or an ASIO driver that answers). For MiniFuse the cause is
+    not known (likely cpal's `Devices::next` skipping a driver that fails to load or to report
+    channels or a buffer range). Now System default on ASIO opens the first listed driver that
+    opens; one that refuses is skipped (one driver is loaded at a
     time and a refusing one is dropped before the next). The error says which driver did not
     open, the driver's reason and what was done: with REAPER off, on that PC, "Audio output:
     ReaRoute ASIO (x64) did not open (sample clock or rate cannot be determined or is not
@@ -420,8 +423,9 @@ has not been read.
     that refuses gets the same kind of message. After it the Driver and Device boxes and the
     In use lines read what is in use. What is saved: a pick of ASIO at System default is saved
     as that (every start tries the drivers in turn), whichever driver opened or even if none
-    did, and the window shows what is in use; any other pick saves what the stream ended up on (TASK-234). A later
-    fallback of the controller itself is shown and not saved (TASK-245).
+    did, and the window shows what is in use; any other pick saves what the stream ended up
+    on (TASK-234). A later fallback of the controller itself is shown and not saved
+    (TASK-245).
 
 ### 3.7 The pattern editor windows
 
@@ -445,7 +449,7 @@ With the mode off the windows are upstream's.
 
 Some details of these windows were chosen by the agents and wait for the user's confirmation:
 one Pattern control, no pitch mode, the keys in either keyboard mode, the Accent row first, the
-window's own cursor, the Tab order, the Entry words (the plan's Part 2.2).
+window's own cursor, the Tab order, the Entry words (accessibility_todo.md, section 2).
 
 ### 3.8 The classic look
 
@@ -454,7 +458,7 @@ pictures), screen reader mode reads and works as with the modern look: the same 
 sections, Tab order, pattern selectors, drum grids and step editor. Switching between the looks
 keeps the focus where it is and says nothing. The classic panel's round 808 instrument knob is
 not a stop and is not read, because Up and Down on the drum grid choose the instrument
-(TASK-238; the plan's Part 2.2, choice 1).
+(TASK-238; a choice to confirm, accessibility_todo.md section 2, choice 1).
 
 ### 3.9 With the mode off
 
@@ -480,8 +484,8 @@ drops the AccessKit update), and the fork has no web version (TASK-198).
 ### 3.10 Screen readers, systems and braille
 
 - **NVDA on Windows. Does, heard.** The one combination the user has checked: items 1 to 22
-  on 2026-11-07, and items 23 to 25, 27, 28, 30, 32 to 34, 36 and half of 38 on 2026-11-28
-  (the plan's Part 3).
+  on 2026-11-07, items 23 to 25, 27, 28, 30, 32 to 34 and 36 on 2026-11-28, item 41 on
+  2026-11-29, and items 38 and 39 on 2026-11-30 (accessibility_done.md, section 5).
 - **The window's renderer. Does, measured (optional check, 42).** The window is drawn with wgpu
   (on Windows DirectX 12 first, TASK-217), and when wgpu cannot start it is opened again with
   OpenGL (TASK-254, docs/building.md "The window's renderer"). The screen reader does not
@@ -504,7 +508,7 @@ drops the AccessKit update), and the fork has no web version (TASK-198).
 
 The user made the six up-front decisions on 2026-11-05 (TASK-177 to TASK-182) and many more
 since. Each is a Done task whose description has the options weighed and the reasons. The plan
-lists them all ([accessibility_plan.md](accessibility_plan.md), Part 1.1).
+lists them all ([accessibility_done.md](accessibility_done.md), section 1).
 
 1. How screen reader mode turns on: by itself when the system reports a screen reader, plus an
    Options menu item (Automatic, On, Off), remembered.
