@@ -60,8 +60,9 @@ rebasing on upstream stays simple.
   task-222); the steps are in docs/building.md, "The portable Windows zip and the fork's releases"; each release first gets
   its section in `CHANGELOG.md`, in plain language, which the zip carries (task-228).
   Upstream's CI, release workflow and docs for all six targets stay as they are until a task,
-  decided by the user, removes them. TASK-199 and TASK-206 (macOS and Linux) are on hold
-  for this reason. A Windows start that fails: docs/building.md, the run log and the debug kit
+  decided by the user, removes them. TASK-199 and TASK-206 (macOS and Linux) were archived
+  on 2026-11-30 (the user: "Mac and Linux version will not be developed by me, if anyone
+  needs it, they can do it by themselves."). A Windows start that fails: docs/building.md, the run log and the debug kit
   (task-214, task-215, task-219).
 - **Upstream PR #6.** The user, 2026-11-10: the beat cookbook is taken (docs/beats.md and
   examples/, TASK-226), orb-mcp is not. The fork is for a person making music; AI is welcome for

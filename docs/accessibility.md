@@ -72,9 +72,9 @@ The same count under the OpenGL renderer (section 3.10) is identical, line for l
 | Part | State | Section |
 |---|---|---|
 | Screen reader mode, Automatic on Windows | Does, heard (1, 19) | 3.1 |
-| Automatic on macOS and Linux | Will do (TASK-199, on hold) | 3.1 |
+| Automatic on macOS and Linux | Not built (TASK-199 archived: Windows only) | 3.1 |
 | Nine sections, F6 and Tab | Does, heard (2, 3) | 3.2 |
-| The row focus spoken | Not built | 3.2 |
+| The row focus spoken | Not built (TASK-259, to do) | 3.2 |
 | Knobs and faders in physical units | Does, heard (7) | 3.3 |
 | An arrow key always changes what is heard | Does, heard (27) | 3.3 |
 | Spin buttons and pattern selectors | Does, heard (4, 7) | 3.3 |
@@ -87,8 +87,8 @@ The same count under the OpenGL renderer (section 3.10) is identical, line for l
 | Announcements and the read-outs F2 to F4 | Does, heard (6, 21) | 3.5 |
 | The menu bar | Does, heard (13 to 17) | 3.6 |
 | Left and Right from menu to menu | Does, heard (36) | 3.6 |
-| A question opened from the menu | Does, heard for File > New (38); Initialize Song waits (38) | 3.6 |
-| Menu items that are off | Does, not yet heard (39); the fault heard in 26, 29 and 38 is fixed by TASK-250 | 3.6 |
+| A question opened from the menu | Does, heard (38) | 3.6 |
+| Menu items that are off | Does, heard (39) | 3.6 |
 | The focus back after the menu bar | Does, heard (23) | 3.6 |
 | The Mods menu's checked entry | Does, heard (25) | 3.6 |
 | System file dialogs | Does, heard (11, 20) | 3.6 |
@@ -143,9 +143,10 @@ default), On and Off. It is kept in the settings file as `screen_reader`. Automa
 Windows' screen reader flag (`SPI_GETSCREENREADER`), which NVDA sets. It is asked at the start
 and whenever the window regains the focus.
 
-**Will do (TASK-199, on hold).** On macOS and Linux, Automatic stays off, and the mode is
-turned on with On. Detection of VoiceOver and AT-SPI is TASK-199, on hold while the fork is
-Windows only.
+**Not built.** On macOS and Linux, Automatic stays off, and the mode is turned on with On.
+Detection of VoiceOver and AT-SPI was TASK-199, archived on 2026-11-30: the fork is developed
+for Windows only (the user: "Mac and Linux version will not be developed by me, if anyone
+needs it, they can do it by themselves").
 
 ### 3.2 Sections and the focus order
 
@@ -178,7 +179,8 @@ text does (TASK-239). They were TR-808, TR-909 and Bass Line 1 and 2.
 
 **Not built.** The row focus is not spoken. Entering a machine's section says only the
 section's name, not that the machine now has the row focus, and Ctrl+Up / Ctrl+Down move the
-row focus silently. The proposal of 2026-11-05 meant both to be announced.
+row focus silently. The proposal of 2026-11-05 meant both to be announced, and the user chose
+on 2026-11-30 to build it ("Announce focus."): TASK-259.
 
 ### 3.3 Controls
 
@@ -345,7 +347,7 @@ has not been read.
   alert named "Error", with the focus on OK. The unsaved-changes prompt is a dialog named by
   its question, with the focus on Save. The focus moves in when one opens, and comes back where
   it was when it closes (docs/ui_spec.md 20.4).
-- **A question opened from the menu. Does, heard for File > New (38).** With unsaved changes, File >
+- **A question opened from the menu. Does, heard (38).** With unsaved changes, File >
   New chosen from the menu opened Save As at once, while Ctrl+N asked first (the fault the user
   heard on 2026-11-28). The Enter that chose the item was in the frame that draws the question
   and answered it (Save; on Initialize Song's question Enter is Initialize). Fixed in
@@ -353,9 +355,10 @@ has not been read.
   first, and then only new presses, not a held key's repeats (`answer_key` in `menu.rs`).
   Headless tests walk the bar with F10, the arrows and Enter for File > New, Edit >
   Initialize Song and File > Open (`tests/a11y_menu_question.rs`). File > New was heard
-  working on 2026-11-28; Initialize Song could not be found (TASK-250, above).
-- **Menu items that are off. Does, not yet heard (39); the fault heard in items 26, 29 and 38
-  is fixed by TASK-250, the user's choice of Windows' way.** In a Windows menu an item that is
+  working on 2026-11-28; Initialize Song could not be found then (TASK-250, below) and was heard
+  working in song mode on 2026-11-30.
+- **Menu items that are off. Does, heard (39) on 2026-11-30; the fault heard in items 26, 29
+  and 38 is fixed by TASK-250, the user's choice of Windows' way.** In a Windows menu an item that is
   grayed out is still reached by Up and Down and read as "unavailable". egui skips a disabled
   widget, so File > Export Loop as Audio File and Edit > Initialize Song from Pattern Mode,
   off in pattern mode, were never reached and the user could not find them (2026-11-28, items
@@ -481,9 +484,10 @@ drops the AccessKit update), and the fork has no web version (TASK-198).
   check by ear.
 - **Narrator and JAWS. Not tried.** They read the same UI Automation tree, so they should get
   the names, roles and values; live regions and grid navigation may be spoken differently.
-- **VoiceOver and Orca. Will do (TASK-199, on hold).** AccessKit serves them, but the fork is
-  built for Windows only, and Automatic does not detect them. TASK-206, also on hold, is
-  Linux's file dialog when it cannot open.
+- **VoiceOver and Orca. Not built.** AccessKit serves them, but the fork is built for Windows
+  only, and Automatic does not detect them. TASK-199 (their detection) and TASK-206 (Linux's
+  file dialog when it cannot open) were archived on 2026-11-30: macOS and Linux are not
+  developed in the fork.
 - **Braille. Not checked.** No one has checked what a braille display shows: neither the
   controls' names and values nor how NVDA presents the announcements in braille.
 - **A MIDI input port. Not built.** The user kept orb-player's MIDI layer for a MIDI input

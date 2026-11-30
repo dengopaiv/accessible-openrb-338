@@ -5,7 +5,7 @@ status: To Do
 assignee:
   - '@agent-worker'
 created_date: '2026-11-05T19:59:00Z'
-updated_date: '2026-11-07T08:47:00Z'
+updated_date: '2026-11-30T12:44:00Z'
 labels:
   - ui
 milestone: m-7
@@ -37,4 +37,6 @@ Work: implement system_reports_screen_reader() for macOS (VoiceOver running: NSW
 
 <!-- SECTION:NOTES:BEGIN -->
 On hold (the user, 2026-11-07): it can be checked only on macOS and Linux with a screen reader, and this machine is Windows. Not started.
+
+2026-11-30: archived. The user: 'Mac and Linux version will not be developed by me, if anyone needs it, they can do it by themselves.' Only the Windows version is developed in the fork.
 <!-- SECTION:NOTES:END -->

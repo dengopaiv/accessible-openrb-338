@@ -5,7 +5,7 @@ status: To Do
 assignee:
   - '@agent-worker'
 created_date: '2026-11-06T05:52:00Z'
-updated_date: '2026-11-07T08:47:00Z'
+updated_date: '2026-11-30T12:44:00Z'
 labels:
   - ui
 milestone: m-7
@@ -37,4 +37,6 @@ What: find out what rfd 0.17.2 exposes of a failure (its log output, or a way to
 
 <!-- SECTION:NOTES:BEGIN -->
 On hold (the user, 2026-11-07): it needs a Linux setup to test, and the fork is used on Windows. Not started.
+
+2026-11-30: archived. The user: 'Mac and Linux version will not be developed by me, if anyone needs it, they can do it by themselves.' Only the Windows version is developed in the fork.
 <!-- SECTION:NOTES:END -->

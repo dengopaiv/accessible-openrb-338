@@ -3,10 +3,11 @@ id: TASK-257
 title: >-
   Decide: how upstream's web-version commits are taken (merge without the web
   files, or port by hand)
-status: To Do
+status: Done
 assignee:
   - '@dengopaiv'
 created_date: '2026-11-29T10:06:00Z'
+updated_date: '2026-11-30T12:44:00Z'
 labels:
   - decision
   - docs
@@ -37,5 +38,11 @@ Recommendation: B when upstream next has a desktop change worth merging; A until
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The user's choice (A, B, C or another) and its date are in the final summary and in docs/accessibility_plan.md Part 1.1, and choice 14 is removed from Part 2.2
+- [x] #1 The user's choice (A, B, C or another) and its date are in the final summary and in docs/accessibility_plan.md Part 1.1, and choice 14 is removed from Part 2.2
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The user's answer of 2026-11-30: 'The only important thing for us is a functioning windows version. Web version doesn't matter.' The user does not choose between A, B and C, so the recommendation stands: A until upstream has a desktop change worth merging (port by hand, as TASK-254 and TASK-255 did), then B (one two-parent merge, its own task, the web-only files dropped, the wasm32 parts of shared files kept and never built). Recorded in docs/accessibility_plan.md Part 1.1; choice 14 removed from Part 2.2.
+<!-- SECTION:FINAL_SUMMARY:END -->
