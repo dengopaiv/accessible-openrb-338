@@ -64,20 +64,18 @@ This repository, accessible-openrb-338, is a fork of
 [OpenRB-338](https://github.com/pingw33n/openrb-338) whose aim is to make OpenRB-338 usable
 with a screen reader, NVDA on Windows first.
 
-**Where it stands (2026-11-30): built, mostly heard with NVDA.** Screen reader mode is
+**Where it stands (2026-11-30): built, and heard with NVDA.** Screen reader mode is
 implemented and tested through the accessibility tree (every control has a name, a role and a
 value; every Tab stop is named, also in the real window, measured again on 2026-11-29). A blind
 user went through the checklist with NVDA on Windows on 2026-11-07 and found it working. A
 second pass on 2026-11-28 heard the pattern editor windows, the classic look and most of the
-follow-ups working. The faults it found are all fixed. Left and Right in the menus, File > New
-chosen from the menu with unsaved changes, and menu items that are off (Export and Initialize
-Song in pattern mode could not be reached with the arrows) were heard working since, and so
-were the Ctrl shortcuts that no longer run with Shift or Alt added. Options > Audio Output's
-lists and ASIO's System default (which picked a driver that could not open) wait to be heard,
-with the Initialize Song question, the Export format kept, Audio Output after a lost device, and
-the row focus now spoken (the list of what is to do is
-[docs/accessibility_todo.md](docs/accessibility_todo.md)). Other screen readers and systems are
-less tested; the fork is built for Windows only. With the mode off, OpenRB-338 behaves as upstream, with these
+follow-ups working. The faults it found are fixed and were heard working on 2026-11-29 and
+2026-11-30, with Options > Audio Output, the Initialize Song question, the Export format kept,
+and the row focus now spoken. Two things are left: ASIO's System default (which picked a
+driver that could not open) waits to be heard, and plugging a lost audio device back in
+announces a loss again, which is to be fixed (the list is
+[docs/accessibility_todo.md](docs/accessibility_todo.md)). The fork is built and tested for
+NVDA on Windows only. With the mode off, OpenRB-338 behaves as upstream, with these
 exceptions in both modes: the panel's keys wait while a menu is in use, the numpad keeps the
 original's keys, on Windows the program prefers DirectX 12 for its graphics and writes a run
 log of each start (both so it starts on more PCs; a start that fails is described in
@@ -188,8 +186,8 @@ Down on the drum grid choose the instrument.
   2026-11-07 on; the items heard are in [docs/accessibility_done.md](docs/accessibility_done.md),
   those waiting in [docs/accessibility_todo.md](docs/accessibility_todo.md)). Outside what the
   checklist covers, expect rough places.
-- Detection of a running screen reader in Automatic is Windows only. Narrator, JAWS,
-  VoiceOver and Orca are not tested, and neither is braille.
+- Only NVDA on Windows is tested. Narrator, JAWS and braille are not (whoever needs them is
+  welcome to test and report), and macOS and Linux are not developed in this fork.
 - The drum grids are not a real table to the screen reader: each cell carries its
   instrument and step in its own text, and the arrow keys are the program's.
 - The meters are read as lit segments (F4), not decibels.

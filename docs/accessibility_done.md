@@ -3,8 +3,9 @@
 **State on 2026-11-30.** Everything built for milestone m-7 is merged and covered by tests: the
 panel, the menus, the dialogs, the mod chooser, upstream's newer windows (Audio Output, the
 Initialize Song question, the four pattern editors), the classic look, and the row focus
-spoken. The user heard 35 items of the NVDA checklist working: items 1 to 22 on 2026-11-07,
-and 13 more from 2026-11-28 to 2026-11-30.
+spoken. The user heard 41 items of the NVDA checklist working: items 1 to 22 on 2026-11-07,
+and 19 more from 2026-11-28 to 2026-11-30. On 2026-11-30 the user also kept all twelve choices
+the agents had made, and decided which of the known gaps are not wanted.
 
 What is left is in [accessibility_todo.md](accessibility_todo.md). The milestone, the ground
 rules every task follows, and the plan's ids are in
@@ -59,6 +60,8 @@ milestone that shaped it (marked "outside m-7"), and one work task's own choices
 | (TASK-199, TASK-206, the user's answer) | 2026-11-30 | "Mac and Linux version will not be developed by me, if anyone needs it, they can do it by themselves." Both tasks archived; the fork is the Windows version only. |
 | (TASK-259, the user's answer) | 2026-11-30 | "Announce focus.": the row focus is spoken, on Ctrl+Up / Ctrl+Down ("Row focus: 909") and when entering a machine's section moves it ("Row focus", after NVDA has read the section's name; the wording kept as built). Until then a known gap without a task. |
 | TASK-253 | 2026-11-30 | Realtek ASIO is left as it is: the driver answers no sample rate and cpal drops it. Use WASAPI, or an ASIO driver that answers (FlexASIO, ASIO4ALL). No patch of cpal, and no report to cpal's authors. |
+| (the user's answers, choices 1 to 12) | 2026-11-30 | All twelve choices the agents made in task-235, task-236 and task-238 kept as built: the classic panel's 808 instrument knob is not a stop (1); the 303 Pattern Editor has one Pattern spin button (2), no pitch mode (3), its keys in either keyboard mode (4), opens on the step editor's pinned pattern (5), and its steps are one control (6); the 808 and 909 Pattern Editors start their rows with Accent (7), have their own cursor from Bass drum, step 1 (8), the Tab order Pattern, Steps, Entry, Length, Shuffle, Shift, Copy, Paste, Clear (9), the grid's words and the Entry's two names (10), Ctrl and Alt not changing the Entry display (11), and one hi-hat clearing the other silently (12). The descriptions are in the history of accessibility_todo.md (`git show 539e9d9:docs/accessibility_todo.md`). |
+| (the user's answers, the known gaps) | 2026-11-30 | Not wanted: braille ("No braille"); meters in decibels ("F4 is good as it is"); NVDA's table commands on the drum grids ("don't need to do anything there"); JAWS and Narrator ("I don't care about jaws, and I'll leave Narrator out. If anyone needs it, will test it and report."). |
 
 TASK-220 (2026-11-10) took upstream's pull request 4, Save writes the engine's tracks. It is
 not part of m-7.
@@ -102,7 +105,7 @@ say otherwise.
 | TASK-212 | After the menu bar, the focus returns to the control that had it | 3f3fdc7 | heard, 23 |
 | TASK-211 | Options > Pitch Keys Make Notes: a 303 pitch key turns a rest into a note | b8adbc9 | heard, 24 |
 | TASK-201 | The Mods menu reads the playing kit's entry as checked | 78129ba | heard, 25 (the Standard ReBirth entry; a variant's submenu not yet) |
-| TASK-204 | The system Export dialog keeps the format last used | 771ce7c | waiting, 26 |
+| TASK-204 | The system Export dialog keeps the format last used | 771ce7c | heard, 26 |
 | TASK-213 | An arrow key on a knob always moves to a value that sounds different | 3b5c2bd | heard, 27 |
 | TASK-225 | The numpad's keys apart from the main keyboard's (a Windows message hook) | e909060 | heard, 28 |
 
@@ -145,14 +148,14 @@ these added one criterion to TASK-244, the user's open NVDA pass.
 
 | Task | What | Commit | By ear |
 |---|---|---|---|
-| TASK-237 | Edit > Initialize Song from Pattern Mode: the question is read and takes the focus | 74d9e13 | waiting, 29 |
+| TASK-237 | Edit > Initialize Song from Pattern Mode: the question is read and takes the focus | 74d9e13 | heard, 29 |
 | TASK-239 | The spoken names say 808, 909, 303-1 and 303-2, as upstream's visible text does | 10ee4a4 | heard, 30 |
-| TASK-234 | Options > Audio Output: named lists, the in-use lines, one announcement per change | 5d2d073 | fault heard, 31: TASK-248; waiting again, 31 |
+| TASK-234 | Options > Audio Output: named lists, the in-use lines, one announcement per change | 5d2d073 | fault heard, 31: TASK-248; then heard, 31 |
 | TASK-238 | Screen reader mode with View > Classic, as with the modern look | d9f1d25 | heard, 32 |
 | TASK-235 | The 303-1 and 303-2 Pattern Editor windows | 05ba65b | heard, 33 |
 | TASK-236 | The 808 and 909 Pattern Editor windows | 224eae9 | heard, 34 |
-| TASK-245 | Audio Output shows the device in use after a fallback from a lost one | 59cc058 | waiting, 35 |
-| TASK-248 | Audio Output's lists as a Windows combo box: Alt+Down, Enter and Space open, Up and Down on a closed box choose, Escape keeps the focus, a spoken hint | (see git log) | waiting, 37 |
+| TASK-245 | Audio Output shows the device in use after a fallback from a lost one | 59cc058 | heard, 35 (a fault on replugging: TASK-260) |
+| TASK-248 | Audio Output's lists as a Windows combo box: Alt+Down, Enter and Space open, Up and Down on a closed box choose, Escape keeps the focus, a spoken hint | (see git log) | heard, 37 |
 | TASK-247 | Menu bar: Left and Right from menu to menu, as in Windows, never out of the bar | (see git log) | heard, 36 |
 | TASK-250 | In a menu, an item that is off (Export, Initialize Song and Loop, Undo, the pattern commands and editors, Info, Demo Song) is reached by Up and Down, read as "unavailable"; Enter says why and runs nothing | (see git log) | heard, 39 |
 | TASK-249 | A question opened from the menu (File > New, Edit > Initialize Song) waits for a new key: the Enter that chose the item no longer answers it | (see git log) | heard, 38 |
@@ -165,7 +168,7 @@ also found a test that failed on main.
 
 | Task | What | Commit | By ear |
 |---|---|---|---|
-| TASK-254 | When wgpu cannot start (an error, not a driver crash), the window opens with OpenGL (glow); `ORB_RENDERER` picks one; the debug kit's `-Renderer`. The UI Automation tree is the same under both | (see git log) | optional, 42 |
+| TASK-254 | When wgpu cannot start (an error, not a driver crash), the window opens with OpenGL (glow); `ORB_RENDERER` picks one; the debug kit's `-Renderer`. The UI Automation tree is the same under both | (see git log) | optional, 42: skipped |
 | TASK-255 | The Ctrl shortcuts are exact about Shift and Alt: Ctrl+Shift+S no longer saves, and Ctrl with the left Alt and a letter no longer runs the letter's shortcut (AltGr was never affected) | (see git log) | heard, 41 |
 | TASK-256 | A test of Audio Output's lines that failed under plain `cargo test` (a test fix) | (see git log) | none |
 
@@ -173,7 +176,7 @@ also found a test that failed on main.
 
 | Task | What | Commit | By ear |
 |---|---|---|---|
-| TASK-259 | The row focus is spoken: Ctrl+Up / Ctrl+Down say the row, and entering a machine's section that moves it says "Row focus" | 18ac75f | waiting, 43 |
+| TASK-259 | The row focus is spoken: Ctrl+Up / Ctrl+Down say the row, and entering a machine's section that moves it says "Row focus" | 18ac75f | heard, 43 |
 | TASK-257 | Decided: upstream's web version is not wanted; desktop changes are ported by hand until a merge is worth it | 037de29 | none |
 | TASK-253 | Decided: Realtek ASIO is left as it is | c143faa | none |
 
@@ -302,7 +305,7 @@ The first report of 2026-11-28:
   back to the bar and the other menus could not then be reached, and Right from Help left the
   bar for the Transport section. The user chose Windows' way: Left and Right go from menu to
   menu, wrapping, never out of the bar.
-- **Audio Output's lists (TASK-248), waiting (item 37).** The lists opened only with Space,
+- **Audio Output's lists (TASK-248), heard working (item 37).** The lists opened only with Space,
   which nothing said, and Escape out of an open list lost the focus. The user chose Windows'
   combo keys (Alt+Down, Enter, Up and Down on a closed list), a spoken hint, and a line in
   Keyboard Shortcuts; all three are in, and Escape keeps the focus on the box.
@@ -339,16 +342,24 @@ The second report of 2026-11-28:
   Ctrl+Shift+S saving; that try ran a program built before the fix. Heard working on the new
   build the same day.
 
+2026-11-30:
+- **A loss announced when a device comes back (TASK-260), to do.** Item 35 worked, but
+  plugging the lost device (the MiniFuse, a USB sound card) back in announced a lost device
+  again, though nothing was lost.
+- **Why the MiniFuse was not listed** under ASIO (item 40's notes): it is a USB sound card,
+  and it was not plugged in. The user: "It's listed, when its plugged in."
+
 ## 5. The NVDA checklist: the items heard
 
 The by-ear test of screen reader mode, run with NVDA and the release build, with screen reader
 mode on. The items heard working are here, with their steps, so any of them can be heard again.
 The items still waiting are in [accessibility_todo.md](accessibility_todo.md), section 1, under
-the same numbers (26, 29, 31, 35, 37, 40, 42 and 43). The next new item is 44.
+the same numbers (40 on 2026-11-30). Item 42 is here too, skipped by the user, as it allowed.
+The next new item is 44.
 
 Items 1 to 22 were heard on 2026-11-07 (TASK-197); items 23 to 25, 27, 28, 30, 32 to 34 and 36
-on 2026-11-28; item 41 on 2026-11-29; items 38 and 39 on 2026-11-30. (x) marks an item heard
-working.
+on 2026-11-28; item 41 on 2026-11-29; items 26, 29, 31, 35, 37, 38, 39 and 43 on 2026-11-30.
+(x) marks an item heard working.
 
 1. Start the program: the window title is spoken, and the focus is on the first control of the
    Transport section. (x)
@@ -460,6 +471,19 @@ working.
     ReBirth entry is checked when the built-in kit plays. A mod of a shared name: the name's
     entry (a submenu, read as a button) and, inside it, the playing file read as checked. (x)
     Heard 2026-11-28 with no mods installed (the Standard ReBirth entry).
+26. The Export format (TASK-204), in screen reader mode with a song in song mode (press F12;
+    F3 says the mode):
+    - File > Export Loop as Audio File opens the system dialog with WAV as the type;
+    - save as `a.flac` (pick FLAC in the type list or type the extension);
+    - export again: the type list offers FLAC first, and NVDA reads it as the file type;
+    - a name typed without an extension (`b`) is saved as `b.flac`;
+    - restart the program: the dialog still offers FLAC first;
+    - with the mode off, the in-app browser starts on WAV as before. (x)
+
+    2026-11-28 the item could not be found (TASK-250). Heard working in song mode on
+    2026-11-30. The user's note: "Probably intentional, but if you don't save anything, the
+    format is forgotten." It is: the format is kept when an export is saved, not when the
+    dialog is cancelled.
 27. The next value that sounds different (TASK-213), in screen reader mode with Speak Raw
     Values off:
     - focus the 808 Bass drum tone and press Up repeatedly from 0: every press is spoken with
@@ -482,9 +506,29 @@ working.
     - with Num Lock off, NVDA's desktop layout takes the numpad (numpad + is its Say all with
       review), and the digits become Insert, End and the arrows, as Help > Keyboard Shortcuts
       says. (x)
+29. Edit > Initialize Song from Pattern Mode (TASK-237), in screen reader mode, in song mode
+    (press F12; the item is off in pattern mode): NVDA reads the title and the original's text
+    with Initialize when the question opens; Tab reaches Cancel; after either answer the focus
+    is back where it was. (x)
+
+    2026-11-28 the item could not be found (TASK-250). Heard working in song mode on
+    2026-11-30.
 30. The names (TASK-239): F6 through the sections says 303-1, 303-2, 808, 909 (not Bass Line
     1 / 2, TR-808, TR-909); F2 on a drum grid starts with 808 or 909; Help > Keyboard
     Shortcuts in screen reader mode shows the same names. (x)
+31. Options > Audio Output (TASK-234):
+    - the window is announced as Audio Output, and the focus lands on Driver;
+    - Driver, Device, Sample rate and Buffer size are each read with their name and the chosen
+      value;
+    - Down, Up and Enter in an open list change it, and NVDA says what changed once ("Sample
+      rate: 48000 Hz");
+    - Tab reaches the In use lines and reads them as "label: value";
+    - the numbers refreshing every 500 ms are never spoken;
+    - Escape closes an open list first, then the window, and the focus returns. (x)
+
+    2026-11-28 two faults were heard: the lists opened only with Space and Escape out of a list
+    lost the focus (TASK-248, item 37), and ASIO's System default gave an error (TASK-251, item
+    40). Heard working on WASAPI on 2026-11-30.
 32. The classic look (TASK-238):
     - with View > Classic in screen reader mode, F6 and Tab go through the sections and
       controls with the same names as the modern look;
@@ -519,6 +563,13 @@ working.
     - Escape closes the window, and NVDA is back on the panel control.
 
     The same in the 808 Pattern Editor, which has no Entry and where Space toggles. (x)
+35. Audio Output after a lost device (TASK-245): after the program falls back from a device
+    that is gone, NVDA reads the Device list as the device in use (System default), not the
+    lost one. (x)
+
+    Heard working on 2026-11-30, the user unplugging the MiniFuse, a USB sound card. A fault
+    heard with it: plugging the device back in announced a loss again (TASK-260; its check will
+    be item 44).
 36. Left and Right in the menu bar (TASK-247, docs/ui_spec.md 18.2), in screen reader mode:
     F10, then Right and Left on the menu names: NVDA says each name once (File, Edit, View,
     Mods, Options, Help), and Right from Help says File, Left from File says Help, never a
@@ -526,6 +577,22 @@ working.
     the next or previous one, and NVDA says that menu's first item once; in the Mods menu,
     Right on a name that is a list of files opens the list and says its first file, Left
     closes it and says the name again. (x)
+37. Audio Output's lists as a Windows combo box (TASK-248, docs/ui_spec.md, Options > Audio
+    Output), in screen reader mode:
+    - NVDA reads each of Driver, Device, Sample rate and Buffer size with its value, then
+      "Alt+Down opens the list";
+    - Alt+Down, Enter and Space open the list; NVDA says the highlighted entry, which starts
+      on the chosen one;
+    - Up and Down in the list move the highlight and NVDA says each entry once; it chooses
+      nothing; at the ends it stays;
+    - Enter, Space or Alt+Up choose the highlighted entry: NVDA says the change once ("Sample rate:
+      48000 Hz") and reads the box again, because the focus stays on it;
+    - Escape closes the list, keeps the choice as it was, says nothing new, and NVDA reads the
+      box again; a second Escape closes the window and the focus returns to the panel;
+    - on a closed box Up, Down, Home and End choose the previous, next, first and last entry
+      at once, each said once, no wrap;
+    - Help > Keyboard Shortcuts in screen reader mode has a line "In Options > Audio Output"
+      with these keys. (x) Heard on 2026-11-30.
 38. A question opened from the menu (TASK-249), in screen reader mode, with the song changed
     and not saved:
     - F10, Down, Enter on File > New: NVDA reads the question "Save changes to ...?" with the
@@ -566,6 +633,32 @@ working.
     A first try earlier that day ran a program built before the fix. A script pressing the
     keys in the real window confirmed it: the old build saved on Ctrl+Shift+S, the new one does
     not. AltGr never ran a shortcut (winit drops the Ctrl that Windows sends with it). (x)
+42. Optional: the window drawn with OpenGL (TASK-254). The program uses OpenGL by itself only
+    when the usual graphics fail, which does not happen on your PCs, so this check forces it.
+    In a command prompt in the program's folder, type `set ORB_RENDERER=glow`, then
+    `OpenRB-338.exe`. Then:
+    - F6 and Tab through a few sections, change a knob, F5 to play and stop: everything reads
+      as usual;
+    - close the program; the newest run log in the `logs` folder beside the program has the
+      line "window created; graphics: OpenGL (glow)".
+
+    Closing the command prompt ends the setting; a program started from Explorer is not
+    affected. The UI Automation tree under OpenGL was measured the same as the usual one, so
+    this check is only for your confidence. Skipped by the user on 2026-11-30, as the item
+    allows: it rests on the UI Automation measurement of 2026-11-29 (the same tree under both
+    renderers).
+43. The row focus is spoken (TASK-259). Screen reader mode on, the song stopped:
+    - F6 to the Transport, then F6 to "303-1": NVDA says the section's name; no "Row focus"
+      follows if 303-1 already had the row focus (it does at the start). F6 to "303-2": NVDA
+      says the section's name and then "Row focus" once. Do the same for 808 and 909;
+    - Tab inside a section says nothing more about the row;
+    - Ctrl+Down says "Row focus: 909" when the row was 808, and wraps: from 909 it says "Row
+      focus: 303-1". Ctrl+Up goes the other way. One message per press, also with the song
+      playing; when you hold the key, only the first press speaks (the repeats move nothing);
+    - the focus does not move: you are still on the same control;
+    - F1 (Keyboard Shortcuts): the line for Ctrl+Up / Ctrl+Down says the row is spoken;
+    - Options > Screen Reader Mode > Off: Ctrl+Up / Ctrl+Down say nothing
+      new, as before. (x) Heard on 2026-11-30 ("43 checks").
 
 ---
 
