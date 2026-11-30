@@ -98,7 +98,7 @@ The same count under the OpenGL renderer (section 3.10) is identical, line for l
 | The mod chooser | Does, heard (12) | 3.6 |
 | Dialogs, the error box, the unsaved-changes prompt | Does, heard (15, 16, 22) | 3.6 |
 | The Initialize Song question | Does, heard (29) | 3.6 |
-| Options > Audio Output | Does, heard (31, 35, 37); a loss announced on replugging: TASK-260 | 3.6 |
+| Options > Audio Output | Does, heard (31, 35, 37); no loss announced on replugging (TASK-260, to hear: 44) | 3.6 |
 | Audio Output on ASIO's System default | Does, not yet heard (40) | 3.6 |
 | The 303 Pattern Editor windows | Does, heard (33) | 3.7 |
 | The 808 and 909 Pattern Editor windows | Does, heard (34) | 3.7 |
@@ -382,7 +382,7 @@ scale has not been read). The user, 2026-11-30: "F4 is good as it is."
   either answer, the focus goes back where it was (TASK-237). The item is on in song mode
   only (F12 switches), as in the original.
 - **Options > Audio Output. Does, heard (31, 35, 37) on 2026-11-30.** A fault heard with item
-  35: plugging a lost device back in announces a loss again (TASK-260, to do).
+  35, plugging a lost device back in announced a loss, is fixed by TASK-260 (to hear: 44).
   In the mode the window is a dialog named Audio Output, with the focus on Driver as it opens:
   - Driver, Device, Sample rate and Buffer size are named lists that say what is chosen;
   - a change is announced once ("Sample rate: 48000 Hz");
@@ -399,6 +399,17 @@ scale has not been read). The user, 2026-11-30: "F4 is good as it is."
   - two details the user kept as built (2026-11-28): Home and End work in the open list as
     well as on the closed box, and on a box whose chosen entry is not in the list (a device
     that is gone) Down goes to the first entry and Up to the last;
+  - **a device that comes back says no loss (TASK-260, to hear: 44).** On Windows cpal
+    (0.18.2, WASAPI host) reports a change of the system default as a fatal error
+    (`StreamInvalidated`) of every stream on System default, whether the old device is gone or
+    not, and plugging the MiniFuse back in is such a change, so the old code read it as "Audio
+    device Speakers was lost". Now a stream on System default whose own device is still
+    plugged in, while the default is another one (a device came back), reopens on the default
+    with one message, "Audio output changed: NAME". "Audio device NAME was lost" is said once
+    when the device is really gone: a named device that disappears, the default device
+    unplugged (then the output goes to the new default with no second message), or a default
+    with none left. The program does not move back to the user's chosen device by itself: it is
+    chosen again in the Device box;
   - after the program falls back from a device that is gone, the window shows the device in
     use, not the lost one, and that is never saved over the user's choice (TASK-234,
     TASK-245);

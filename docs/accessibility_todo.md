@@ -9,10 +9,10 @@ by part, is in [accessibility.md](accessibility.md).
 
 In short:
 
-1. [Checks by ear](#1-checks-by-ear): item 40, and item 44 when TASK-260 is built.
+1. [Checks by ear](#1-checks-by-ear): items 40 and 44.
 2. [Choices to confirm](#2-choices-to-confirm): none left; all twelve were kept on 2026-11-30.
 3. [Known gaps, with no task](#3-known-gaps-with-no-task): one, a MIDI input port.
-4. [Open tasks](#4-open-tasks): TASK-244 (item 40) and TASK-260 (the fault heard in item 35).
+4. [Open tasks](#4-open-tasks): TASK-244 (items 40 and 44).
    Milestone m-7 is done when both are.
 
 ## 1. Checks by ear
@@ -45,8 +45,16 @@ and TASK-253). Keep the volume low.
 - After a restart the saved Driver is still ASIO with Device System default (it is not replaced
   by the driver that opened).
 
-**44. (Coming with TASK-260.)** Plugging a lost device back in should say no loss. The steps
-come here when the fix is built.
+**44. Plugging a lost device back in says no loss (TASK-260).** Needs a build made after the
+fix. Keep the volume low. Fault heard in item 35: "it also announces the lost, when the device
+is plugged back in".
+- Options > Audio Output, Device: the MiniFuse. Play the song.
+- Unplug the MiniFuse. NVDA says once "Audio device ... was lost"; the sound goes on the
+  System default, and the Device box reads System default (the device in use).
+- Plug the MiniFuse back in. NVDA says no "was lost". At most one message is spoken, and it
+  names the device in use: "Audio output changed: NAME" (Windows may make the MiniFuse the
+  default, or keep the other device). The sound is never silent for more than a moment.
+- The program does not move back to the MiniFuse by itself; pick it again in the Device box.
 
 **Worth repeating, if you have the time.** Items 1 to 22 were heard on 2026-11-07. The upstream
 merges of 2026-11-18 and 2026-11-26 moved the screen reader code into upstream's
@@ -78,8 +86,8 @@ report). Also not developed: macOS and Linux, and a web version.
 
 - **TASK-244** (medium, yours): your NVDA pass of the work since 2026-11-27. Only item 40 is
   left.
-- **TASK-260** (medium, an agent's): plugging a lost device back in announces a loss (heard
-  in item 35). Its check will be item 44.
+- **TASK-260** (built; the check is item 44): plugging a lost device back in announced a loss
+  (heard in item 35).
 
 For Claude's bookkeeping: item 40 is TASK-244's criterion 12; every other criterion is checked
 (14, item 42, rests on the UI Automation measurement, skipped as it allowed). Item 44 belongs to

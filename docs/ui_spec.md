@@ -1523,7 +1523,12 @@ shortcuts and are not changed. Test: `tests/menu.rs`
   - **Device:** "System default" first, then the driver's output devices. System default follows
     the OS: when the default output changes, or the device disappears, the stream reopens on the
     new default (a short gap, the song goes on, the status line says so; `Controller::poll`).
-    A named device that disappears reopens on System default with a status-line note.
+    A named device that disappears reopens on System default with a status-line note ("Audio
+    device NAME was lost"). A stream on System default that the OS invalidates because the
+    default changed while its own device is still plugged in (WASAPI does that when a device
+    is plugged back in, cpal 0.18.2 `default_device_change_error`) is not a loss: it reopens
+    on the new default with the one note "Audio output changed: NAME". A device that is
+    really gone says "was lost" once, whichever way the stream was asked for (task-260).
   - **Sample rate:** "Device default" first (the engine's 44.1 kHz when the device offers it,
     else the device's own rate with orb resampling, as `orb play` does), then the rates of
     `devices::STANDARD_RATES` that the device's configurations hold. A chosen rate is a request:

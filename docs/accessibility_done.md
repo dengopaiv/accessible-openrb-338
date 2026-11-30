@@ -177,6 +177,7 @@ also found a test that failed on main.
 | Task | What | Commit | By ear |
 |---|---|---|---|
 | TASK-259 | The row focus is spoken: Ctrl+Up / Ctrl+Down say the row, and entering a machine's section that moves it says "Row focus" | 18ac75f | heard, 43 |
+| TASK-260 | Plugging a lost device back in no longer announces a loss: a stream on System default that Windows invalidates because the default changed says "Audio output changed: NAME" once | (see git log) | to hear, 44 |
 | TASK-257 | Decided: upstream's web version is not wanted; desktop changes are ported by hand until a merge is worth it | 037de29 | none |
 | TASK-253 | Decided: Realtek ASIO is left as it is | c143faa | none |
 

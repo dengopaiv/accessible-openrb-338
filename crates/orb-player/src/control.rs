@@ -57,6 +57,10 @@ struct Seam {
     list: Result<Vec<devices::DeviceRef>, String>,
     /// Opens a request (no stream is made); the requests it was given are kept.
     open: Opener,
+    /// The system default device (id, name), `None` for none.
+    default: Option<(String, String)>,
+    /// The ids of the output devices that are plugged in.
+    present: Vec<String>,
 }
 
 impl Controller {
@@ -101,8 +105,33 @@ impl Controller {
         c.seam = Some(Seam {
             list,
             open: Box::new(open),
+            default: None,
+            present: Vec::new(),
         });
         c
+    }
+
+    /// Test seam: sets the system default device (id, name) the fake drivers report.
+    #[doc(hidden)]
+    pub fn set_test_default(&mut self, default: Option<(&str, &str)>) {
+        if let Some(seam) = &mut self.seam {
+            seam.default = default.map(|(i, n)| (i.to_string(), n.to_string()));
+        }
+    }
+
+    /// Test seam: the ids of the output devices that are plugged in.
+    #[doc(hidden)]
+    pub fn set_test_present(&mut self, ids: &[&str]) {
+        if let Some(seam) = &mut self.seam {
+            seam.present = ids.iter().map(|i| i.to_string()).collect();
+        }
+    }
+
+    /// Test seam: what [`Controller::poll`] does on a fatal error of the stream's device `name`
+    /// (id `id`), which a seam controller has no stream to report.
+    #[doc(hidden)]
+    pub fn test_device_gone(&mut self, name: &str, id: &str) -> Vec<Event> {
+        self.gone(name, id)
     }
 
     /// Whether this controller's drivers are the fakes of [`Controller::for_test_opener`].
@@ -154,11 +183,8 @@ impl Controller {
         };
         if let Some(why) = s.failure() {
             if s.health().device_gone() {
-                let note = format!("Audio device {} was lost", s.device);
-                self.release();
-                let mut ev = vec![Event::Note(note)];
-                ev.extend(self.open_chain(self.request.on_system_default()));
-                return ev;
+                let (name, id) = (s.device.clone(), s.device_id.clone());
+                return self.gone(&name, &id);
             }
             if !self.stall_reported {
                 self.stall_reported = true;
@@ -189,6 +215,67 @@ impl Controller {
             }
         }
         Vec::new()
+    }
+
+    /// The id and name of the system default device, or the seam's.
+    fn current_default(&self) -> Option<(String, String)> {
+        if let Some(seam) = &self.seam {
+            return seam.default.clone();
+        }
+        let id = devices::default_device_id(self.request.driver.as_deref())?;
+        Some((id, String::new()))
+    }
+
+    /// The stream's device `name` (id `id`) reported a fatal error. Windows (cpal 0.18.2's
+    /// WASAPI host, `default_device_change_error`) reports a change of the system default as a
+    /// fatal error (`StreamInvalidated`) of every stream that follows the default, and plugging
+    /// a device back in is such a change: nothing was lost. A stream that follows the default,
+    /// whose own device is still plugged in but whose default device is now another one (a
+    /// device came back), reopens on it with the one note "Audio output changed: NAME";
+    /// anything else (the device was unplugged, or no default is left) is a real loss,
+    /// announced once, and the output goes to the system default.
+    fn gone(&mut self, name: &str, id: &str) -> Vec<Event> {
+        let follows =
+            self.request.device.is_none() && !devices::is_asio(self.request.driver.as_deref());
+        let moved = follows
+            && self.current_default().is_some_and(|(now, _)| now != id)
+            && self.is_present(id);
+        self.release();
+        if moved {
+            let mut ev = self.open_chain(self.request.clone());
+            if let Some(n) = self.in_use_name() {
+                ev.insert(0, Event::Note(format!("Audio output changed: {n}")));
+            }
+            return ev;
+        }
+        let mut ev = vec![Event::Note(format!("Audio device {name} was lost"))];
+        ev.extend(self.open_chain(self.request.on_system_default()));
+        ev
+    }
+
+    /// Whether the output device `id` is still listed (active) by the driver, or the seam's.
+    fn is_present(&self, id: &str) -> bool {
+        if let Some(seam) = &self.seam {
+            return seam.present.iter().any(|p| p == id);
+        }
+        let Ok(host) = devices::host(self.request.driver.as_deref()) else {
+            return false;
+        };
+        devices::all_devices(&host)
+            .map(|v| {
+                v.iter()
+                    .any(|d| devices::device_id(d).as_deref() == Some(id))
+            })
+            .unwrap_or(false)
+    }
+
+    /// The name of the device the stream (or the seam's opener) runs on.
+    fn in_use_name(&self) -> Option<String> {
+        match (&self.stream, &self.seam) {
+            (Some(s), _) => Some(s.device.clone()),
+            (None, Some(seam)) => seam.default.as_ref().map(|d| d.1.clone()),
+            _ => None,
+        }
     }
 
     /// Stops the stream and takes the engine back.
@@ -430,6 +517,67 @@ mod tests {
                 Err(Error(NO_CLOCK.into()))
             }
         }
+    }
+
+    /// A seam controller on the System default whose opener accepts every request.
+    fn on_default() -> Controller {
+        Controller::for_test_opener(Request::default(), Ok(vec![]), |_| Ok(()))
+    }
+
+    fn notes(events: &[Event]) -> Vec<&str> {
+        events
+            .iter()
+            .filter_map(|e| match e {
+                Event::Note(m) => Some(m.as_str()),
+                Event::Error(_) => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_device_coming_back_while_the_old_default_is_present_is_one_change_no_loss() {
+        // the stream ran on Speakers (the fallback); the MiniFuse returns and becomes the
+        // default: WASAPI invalidates the Speakers stream (a fatal error)
+        let mut c = on_default();
+        c.set_test_default(Some(("usb", "MiniFuse")));
+        c.set_test_present(&["spk", "usb"]);
+        let ev = c.test_device_gone("Speakers", "spk");
+        assert_eq!(notes(&ev), ["Audio output changed: MiniFuse"], "{ev:?}");
+        assert!(errors(&ev).is_empty(), "{ev:?}");
+        assert_eq!(c.request(), &Request::default());
+    }
+
+    #[test]
+    fn an_unplugged_default_device_is_one_loss_and_no_change_note() {
+        // the MiniFuse was the default and is unplugged: Windows moves the default to Speakers
+        let mut c = on_default();
+        c.set_test_default(Some(("spk", "Speakers")));
+        c.set_test_present(&["spk"]);
+        let ev = c.test_device_gone("MiniFuse", "usb");
+        assert_eq!(notes(&ev), ["Audio device MiniFuse was lost"], "{ev:?}");
+        assert_eq!(c.request(), &Request::default());
+    }
+
+    #[test]
+    fn a_real_loss_is_announced_once_and_falls_back_to_the_system_default() {
+        // a named device vanishes
+        let mut c = Controller::for_test_opener(
+            Request {
+                device: Some(list(&["MiniFuse"]).remove(0)),
+                ..Request::default()
+            },
+            Ok(vec![]),
+            |_| Ok(()),
+        );
+        c.set_test_default(Some(("spk", "Speakers")));
+        let ev = c.test_device_gone("MiniFuse", "asio:MiniFuse");
+        assert_eq!(notes(&ev), ["Audio device MiniFuse was lost"], "{ev:?}");
+        assert_eq!(c.request(), &Request::default());
+        // the default device vanishes with no replacement
+        let mut c = on_default();
+        c.set_test_default(None);
+        let ev = c.test_device_gone("MiniFuse", "usb");
+        assert_eq!(notes(&ev), ["Audio device MiniFuse was lost"], "{ev:?}");
     }
 
     #[test]
