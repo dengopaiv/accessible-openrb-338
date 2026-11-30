@@ -11,9 +11,9 @@ In short:
 
 1. [Checks by ear](#1-checks-by-ear): item 44.
 2. [Choices to confirm](#2-choices-to-confirm): none left; all twelve were kept on 2026-11-30.
-3. [Known gaps, with no task](#3-known-gaps-with-no-task): one, a MIDI input port.
-4. [Open tasks](#4-open-tasks): none. Every task of milestone m-7 is Done; TASK-244, your
-   NVDA pass, closed with item 40 on 2026-11-30. Item 44 is TASK-260's check by ear.
+3. [Known gaps, with no task](#3-known-gaps-with-no-task): none; the MIDI port is TASK-261.
+4. [Open tasks](#4-open-tasks): TASK-261, the MIDI input port (being built), and TASK-262,
+   your next NVDA pass. TASK-244 closed with item 40 on 2026-11-30.
 
 ## 1. Checks by ear
 
@@ -56,14 +56,7 @@ None left. On 2026-11-30 you kept all twelve (accessibility_done.md, section 1).
 
 ## 3. Known gaps, with no task
 
-- **A MIDI input port.** The original had one: Remote MIDI Control (its knobs and switches
-  moved by MIDI controllers and notes, on one channel, with the Standard or a Quick Mapping)
-  and Sync to MIDI Clock. It sent no MIDI, and MIDI notes never played its sounds: a note
-  selected a pattern, programmed a step or flipped a switch (docs/midi.md).
-  The fork keeps orb-player's MIDI layer (the Standard Mapping) for a port later (2026-11-27),
-  but nothing feeds it yet. A port would need its own screen reader work: choosing the port
-  and the channel, and what is spoken when a control moves by MIDI. You decide whether it
-  becomes a task.
+None. The MIDI input port became TASK-261 on 2026-11-30 (section 4).
 
 Decided on 2026-11-30, not wanted: braille, meters in decibels (F4 is good as it is), NVDA's
 table commands on the drum grids, and JAWS and Narrator (whoever needs them can test and
@@ -71,7 +64,16 @@ report). Also not developed: macOS and Linux, and a web version.
 
 ## 4. Open tasks
 
-None. TASK-244 (your NVDA pass of the work since 2026-11-27) is Done: item 40 was its last
+- **TASK-261** (high, an agent's; started 2026-11-30): a MIDI input port, as the original's,
+  with your choices of 2026-11-30: MIDI 1.0 only; everything in one task (the port, Remote
+  MIDI Control with the Standard Mapping, Quick Mapping, Sync to MIDI Clock, step programming
+  from a keyboard, the MIDI and Sync LEDs, recording by MIDI); a control moved by MIDI is said
+  once with its name and new value when the moves stop, also while the song plays; a lost
+  port is said once and not reopened by itself. When it is built, its check by ear becomes
+  item 45 here.
+- **TASK-262** (medium, yours): your new NVDA pass, for the work after 2026-11-30. It waits
+  for TASK-261.
+
+TASK-244 (your NVDA pass of the work since 2026-11-27) is Done: item 40 was its last
 criterion, heard on 2026-11-30 ("40 works"). TASK-260 is Done too, and its check by ear is
-item 44 above. A fault heard in item 44 becomes a new bug task in m-7, with its own new item
-here; a new round of checks gets a new pass task rather than reopening TASK-244.
+item 44 above; a fault heard in it becomes a new bug task in m-7, with its own new item here.

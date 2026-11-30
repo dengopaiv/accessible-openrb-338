@@ -41,13 +41,15 @@ through AccessKit, but only NVDA on Windows is tested, and the fork is built for
 Not in scope:
 - the engine: no change at all, so the rendered audio stays byte for byte the original's;
 - the `orb` command line tool, which already works with a screen reader;
-- MIDI: orb-player's MIDI layer stays for a MIDI input port later (the user, 2026-11-27), with
-  no task yet;
+- MIDI was out of scope at first; orb-player's MIDI layer was kept for a port later (the user,
+  2026-11-27). On 2026-11-30 the user asked for the port: TASK-261, in m-7. Its Sync to MIDI
+  Clock may touch the engine's tempo, but only while synced: a render stays byte for byte;
 - any web version: the fork is a local editor only (the user, 2026-11-05, TASK-198).
 
-**Done when** every task of m-7 is Done. On 2026-11-30 they all are: TASK-244, the user's
-NVDA pass, closed with item 40. One check by ear is left, item 44 (TASK-260's,
-accessibility_todo.md). TASK-199 and TASK-206 (macOS and Linux) were archived on
+**Done when** every task of m-7 is Done. TASK-244, the user's NVDA pass, closed with item 40
+on 2026-11-30, and item 44 (TASK-260's) waits to be heard. Two tasks were added the same day:
+TASK-261, a MIDI input port (the user: "If possible, then a midi input should be made yes"),
+and TASK-262, the user's next NVDA pass. TASK-199 and TASK-206 (macOS and Linux) were archived on
 2026-11-30 (the user: "Mac and Linux version will not be developed by me, if anyone needs it,
 they can do it by themselves").
 

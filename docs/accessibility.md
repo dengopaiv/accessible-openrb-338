@@ -109,7 +109,7 @@ The same count under the OpenGL renderer (section 3.10) is identical, line for l
 | Narrator, JAWS | Not wanted (not tried) | 3.10 |
 | Braille | Not wanted (not checked) | 3.10 |
 | Meters in decibels | Not wanted (F4 reads lit segments) | 3.5 |
-| A MIDI input port | Not built (no task; the MIDI layer is kept for it) | 3.10 |
+| A MIDI input port | Not built yet (TASK-261, started 2026-11-30) | 3.10 |
 
 ## 2. How it is built
 
@@ -408,9 +408,9 @@ scale has not been read). The user, 2026-11-30: "F4 is good as it is."
     with one message, "Audio output changed: NAME". "Audio device NAME was lost" is said once
     when the device is really gone: a named device that disappears, the default device
     unplugged (then the output goes to the new default with no second message), or a default
-    with none left. The program does not move back to the user's chosen device by itself (the user's decision,
-    2026-11-30: "The program shouldn't switch back."): it is
-    chosen again in the Device box;
+    with none left. The program does not move back to the user's chosen device by itself (the
+    user's decision, 2026-11-30: "The program shouldn't switch back."): it is chosen again in
+    the Device box;
   - after the program falls back from a device that is gone, the window shows the device in
     use, not the lost one, and that is never saved over the user's choice (TASK-234,
     TASK-245);
@@ -517,9 +517,11 @@ drops the AccessKit update), and the fork has no web version (TASK-198).
   developed in the fork.
 - **Braille. Not wanted.** No one has checked what a braille display shows (the user,
   2026-11-30: "No braille").
-- **A MIDI input port. Not built.** The original had one (Remote MIDI Control and Sync to MIDI
-  Clock, docs/midi.md). The user kept orb-player's MIDI layer for a MIDI input port later
-  (2026-11-27). When it comes it will need its own screen reader work.
+- **A MIDI input port. Not built yet: TASK-261.** The original had one (Remote MIDI Control
+  and Sync to MIDI Clock, docs/midi.md). The user kept orb-player's MIDI layer for a MIDI
+  input port later (2026-11-27), and on 2026-11-30 asked for the port: MIDI 1.0, everything in
+  one task, and a control moved by MIDI said once with its name and new value when the moves
+  stop, also while the song plays.
 
 ## 4. Decisions
 
