@@ -408,7 +408,9 @@ has not been read.
     that cpal lists only "ReaRoute ASIO (x64)", which refuses while REAPER is not running.
     MiniFuse and Realtek ASIO are not listed by cpal there; the cause is not yet known (likely
     cpal's `Devices::next` skipping a driver that fails to load or to report channels or a
-    buffer range). Built (TASK-251), waiting for item 40: System default on ASIO opens the
+    buffer range). For Realtek ASIO TASK-252 found the cause: the driver answers no sample
+    rate, and cpal drops it; the user left it as it is on 2026-11-30 (TASK-253: WASAPI, or an
+    ASIO driver that answers). Built (TASK-251), waiting for item 40: System default on ASIO opens the
     first listed driver that opens; one that refuses is skipped (one driver is loaded at a
     time and a refusing one is dropped before the next). The error says which driver did not
     open, the driver's reason and what was done: with REAPER off, on that PC, "Audio output:

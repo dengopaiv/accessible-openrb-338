@@ -12,9 +12,9 @@ wgpu cannot start, and the Ctrl shortcuts no longer run with Shift or Alt added.
 came with them, items 41 (heard working) and 42. On 2026-11-30 the user answered: only the
 Windows version matters, the web version does not, and macOS and Linux will not be developed
 in the fork (TASK-257 Done; TASK-199 and TASK-206 archived); and the row focus is spoken
-(TASK-259, built, item 43). What is left: 8 checks by ear (2.1), 12 design choices that agents
-made and the user has not confirmed, 1 open choice (2.2), and the known gaps that have no task
-yet (2.4).
+(TASK-259, built, item 43; its wording "Row focus" kept). Realtek ASIO is left as it is
+(TASK-253 Done). What is left: 8 checks by ear (2.1), 12 design choices that agents made and
+the user has not confirmed (2.2), and the known gaps that have no task yet (2.4).
 
 The analysis behind the plan and a description of what the program does, part by part, are in
 [accessibility.md](accessibility.md). The behavior in detail is in docs/ui_spec.md section 20.
@@ -55,10 +55,9 @@ Not in scope:
   no task yet;
 - any web version: the fork is a local editor only (the user, 2026-11-05, TASK-198).
 
-**Done when** every task of m-7 is Done. Two are open on 2026-11-30: TASK-244 (the user's
+**Done when** every task of m-7 is Done. One is open on 2026-11-30: TASK-244 (the user's
 NVDA pass, which also waits for the checks of the fault fixes TASK-248, TASK-251 and TASK-254
-and the row focus spoken, TASK-259, all built) and TASK-253 (a choice of the user's, Part
-2.2).
+and the row focus spoken, TASK-259, all built).
 TASK-199 and TASK-206 (macOS and Linux) were archived on 2026-11-30 (the user: "Mac and Linux
 version will not be developed by me, if anyone needs it, they can do it by themselves").
 
@@ -97,6 +96,8 @@ milestone that shaped it (marked "outside m-7"), and one work task's own choices
 | TASK-257 | 2026-11-30 | "The only important thing for us is a functioning windows version. Web version doesn't matter." The recommendation stands: upstream's desktop changes are ported by hand until a batch is worth merging, then one merge (its own task) drops the web-only files and keeps the web parts of shared files, which are never built for Windows. |
 | (TASK-199, TASK-206, the user's answer) | 2026-11-30 | "Mac and Linux version will not be developed by me, if anyone needs it, they can do it by themselves." Both tasks archived; the fork is the Windows version only. |
 | (TASK-259, the user's answer) | 2026-11-30 | "Announce focus.": the row focus is spoken, on Ctrl+Up / Ctrl+Down and when entering a machine's section moves it (until 2026-11-30 a known gap without a task). |
+| TASK-253 | 2026-11-30 | Realtek ASIO is left as it is: the driver answers no sample rate and cpal drops it. Use WASAPI, or an ASIO driver that answers (FlexASIO, ASIO4ALL). No patch of cpal, and no report to cpal's authors. |
+| (TASK-259, the user's answer) | 2026-11-30 | Entering a machine's section that moves the row focus says only "Row focus", after NVDA has read the section's name. Kept as built. |
 
 TASK-220 (2026-11-10) took upstream's pull request 4, Save writes the engine's tracks. It is
 not part of m-7.
@@ -404,7 +405,7 @@ through them again in the same pass would show anything the tests do not catch.
 ### 2.2 Choices waiting for the user
 
 The agents of task-235, task-236 and task-238 had to settle choices 1 to 12 to finish. Each is
-built as described. Choice 13 is open: nothing is built until you choose. Answer them as the
+built as described. Answer them as the
 checks are answered, by number in the chat ("1: keep", "4: change, only in Program Synth
 mode"). A choice kept moves to the decisions in Part 1.1; a choice changed becomes a task.
 
@@ -443,25 +444,11 @@ The 808 and 909 Pattern Editor windows (task-236):
     what is set, as on the panel.
 12. Setting one hi-hat clears the other without saying so, as on the panel.
 
-Realtek ASIO (task-252 found it; TASK-253 holds the choice):
-
-13. The Realtek ASIO driver on your PC is not offered under Driver: ASIO, because it answers
-    no sample rate (it reports 0 and refuses every rate question), and cpal, the audio library,
-    then drops it. Even listed, cpal would refuse to open it. The options:
-    - leave it: use WASAPI, or install an ASIO driver that answers (FlexASIO, ASIO4ALL);
-    - patch a copy of cpal kept in the fork so Realtek ASIO is listed and opens; whether it then
-      really plays, with NVDA sharing the device, would need your check by ear;
-    - tell cpal's authors and wait.
-
-    The recommendation is to leave it, and to tell cpal's authors if you agree (it is outside
-    the program, on their GitHub). The patch only if you want Realtek ASIO.
-
 ### 2.3 Open tasks
 
 | Task | Priority | What | State |
 |---|---|---|---|
 | TASK-244 | medium | The user's NVDA pass of the night's work: items 26, 29, 31, 35, 37, 40, 42 and 43 left | waiting for the user |
-| TASK-253 | low | Decide: patch cpal so Realtek ASIO is listed and opens (choice 13 in Part 2.2) | your choice |
 
 TASK-199 (screen reader detection on macOS and Linux) and TASK-206 (a Linux file dialog fault)
 were archived on 2026-11-30. The user: "The only important thing for us is a functioning

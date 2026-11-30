@@ -3,10 +3,11 @@ id: TASK-253
 title: >-
   Decide: patch cpal so a Realtek-style ASIO driver (no sample rate answers) is
   listed and opens
-status: To Do
+status: Done
 assignee:
   - '@dengopaiv'
 created_date: '2026-11-28T12:35:00Z'
+updated_date: '2026-11-30T14:43:00Z'
 labels:
   - decision
   - player
@@ -30,3 +31,9 @@ Options: (1) leave as is: use WASAPI, or install a driver that answers canSample
 
 Recommendation: (3) plus (1) first; (2) only if the user wants Realtek ASIO. Ask the user.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The user's choice of 2026-11-30: leave it (the recommendation). The Realtek ASIO driver answers no sample rate and cpal drops it; the user plays on WASAPI or installs an ASIO driver that answers (FlexASIO, ASIO4ALL). No patch of cpal and no report to cpal's authors. Recorded in docs/accessibility_plan.md Part 1.1 (choice 13 removed from Part 2.2) and docs/accessibility.md.
+<!-- SECTION:FINAL_SUMMARY:END -->

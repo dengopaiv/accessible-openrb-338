@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@agent-worker'
 created_date: '2026-11-30T12:44:00Z'
-updated_date: '2026-11-30T13:09:00Z'
+updated_date: '2026-11-30T14:43:00Z'
 labels:
   - ui
 milestone: m-7
@@ -62,6 +62,8 @@ Branch: worktree-agent-a2c1575ae04161bac
 Tests: crates/orb-ui/tests/a11y_row_focus.rs (3 tests: one message per Ctrl+Up/Down press with the names; section entry says 'Row focus' only when the row moves, nothing for 303-1 at start, nothing on a later frame; mode off silent). cargo test 1257 pass, clippy and nightly fmt clean. Wording: 'Row focus: 909' and 'Row focus' (section name left to NVDA, so not doubled). README line and ui_spec updated too.
 
 Review round 1 (send back), fixed in the amended commit: the mode-off test now also covers Ctrl+Up/Down (row focus stays, as pinned from a run: with the mode off they are not the row keys; nothing said) and F6/Tab through the sections (row focus and announcer serial unchanged); docs say one message per press and a held key's repeats move nothing; Part 2.3's TASK-244 row lists item 26; ui_spec paragraph reflowed. orb-ui 774 pass, clippy and fmt clean.
+
+2026-11-30, after the merge: the user kept the section-entry wording 'Row focus' as built (asked by the supervisor; recorded in docs/accessibility_plan.md Part 1.1).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
