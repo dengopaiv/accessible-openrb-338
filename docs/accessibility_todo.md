@@ -19,8 +19,8 @@ In short:
 
 Agents cannot hear NVDA, so each item below was checked by tests only.
 
-**Which program.** `target\release\OpenRB-338.exe`, built on 2026-11-30 at 16:44 or later, or
-the next release zip. Item 44 needs a build made after TASK-260 is merged.
+**Which program.** `target\release\OpenRB-338.exe`, built on 2026-11-30 at 18:09 or later
+(TASK-260 is in it), or the next release zip.
 
 **How to report.** Keep a Notepad document beside this one, write each item's number and what
 you heard ("37: works", "40: Escape still loses the focus"), and paste it into the chat. Claude
@@ -29,7 +29,7 @@ bug task with its own new item here.
 
 Run with screen reader mode on (Automatic turns it on while NVDA runs). The numbers are the
 checklist's, kept from the first pass: the items heard are in accessibility_done.md under the
-same numbers, and the next new item is 44.
+same numbers, and the next new item is 45.
 
 **40. ASIO's System default (TASK-251).** Unplug the MiniFuse first: with it plugged in,
 its ASIO driver is listed too and may open first. Then cpal, the audio library, lists only

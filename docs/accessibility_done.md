@@ -356,7 +356,7 @@ The by-ear test of screen reader mode, run with NVDA and the release build, with
 mode on. The items heard working are here, with their steps, so any of them can be heard again.
 The items still waiting are in [accessibility_todo.md](accessibility_todo.md), section 1, under
 the same numbers (40 on 2026-11-30). Item 42 is here too, skipped by the user, as it allowed.
-The next new item is 44.
+The next new item is 45.
 
 Items 1 to 22 were heard on 2026-11-07 (TASK-197); items 23 to 25, 27, 28, 30, 32 to 34 and 36
 on 2026-11-28; item 41 on 2026-11-29; items 26, 29, 31, 35, 37, 38, 39 and 43 on 2026-11-30.

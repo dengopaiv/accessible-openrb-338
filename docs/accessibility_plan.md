@@ -20,7 +20,7 @@ source of truth for each task's status (`backlog task list -m m-7 --plain`).
 
 The checklist items keep their numbers across the two documents: an item waiting is in
 accessibility_todo.md, and when it is heard working it moves to accessibility_done.md under the
-same number. The next new item is 44. Before 2026-11-30 this document held everything, in
+same number. The next new item is 45. Before 2026-11-30 this document held everything, in
 four parts (Part 1 done, Part 2 to do, Part 3 the checklist, Part 4 reference); older task notes
 cite those parts (`git show c143faa:docs/accessibility_plan.md`).
 
