@@ -43,7 +43,9 @@ is plugged back in".
 - The program does not move back to the MiniFuse by itself; pick it again in the Device box
   (your decision, 2026-11-30).
 
-**45. The MIDI input (TASK-261).** Needs a build with TASK-261 and a MIDI controller (a
+**45. The MIDI input (TASK-261).** Not on your list for now (2026-11-30: you will not test it
+soon; it is there for another user who wants it, who can report what they hear). Needs a
+build with TASK-261 and a MIDI controller (a
 keyboard or a box of knobs) plugged in before the program starts. It sends on channel 1 unless
 you set it otherwise. Keep the volume low.
 - Options > MIDI... The focus lands on Port, which reads "None" and "Alt+Down opens the list"
